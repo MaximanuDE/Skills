@@ -1,32 +1,32 @@
 ---
 name: nextjs
-description: Next.js 16 mit App Router, Cache Components und Turbopack. Laden bei next.config, app/-Ordnern, page.tsx, layout.tsx, route.ts, proxy.ts oder middleware.ts, "use cache", cacheLife, revalidateTag, Server Actions, params und searchParams, next/image, Metadata oder beim Upgrade von Next.js 13 bis 15.
+description: Next.js 16 with App Router, Cache Components and Turbopack. Load when working with next.config, app/ folders, page.tsx, layout.tsx, route.ts, proxy.ts or middleware.ts, "use cache", cacheLife, revalidateTag, Server Actions, params and searchParams, next/image, metadata, or when upgrading from Next.js 13, 14 or 15.
 ---
 
 # Next.js
 
-Stand: **Next.js 16.5.3**, React 19.3, Node ab 20.9. Doku: https://nextjs.org/docs
+As of: **Next.js 16.5.3**, React 19.3, Node 20.9 or later. Docs: https://nextjs.org/docs
 
-Dieser Skill gilt für den **App Router**. Bei React-Fragen zusätzlich den Skill `react` laden.
+This skill covers the **App Router**. For React questions, also load the `react` skill.
 
-## Was ältere Anleitungen falsch machen
+## What older guides get wrong
 
-| Alt (13 bis 15) | Next.js 16 |
+| Old (13 to 15) | Next.js 16 |
 |---|---|
-| `params.slug` | `(await params).slug`, ebenso `searchParams`, `cookies()`, `headers()`, `draftMode()` |
-| `middleware.ts` | `proxy.ts` mit `export function proxy` |
-| `export const revalidate`, `dynamic`, `fetchCache` | `"use cache"` mit `cacheLife` (bei `cacheComponents: true`) |
+| `params.slug` | `(await params).slug`, likewise `searchParams`, `cookies()`, `headers()`, `draftMode()` |
+| `middleware.ts` | `proxy.ts` with `export function proxy` |
+| `export const revalidate`, `dynamic`, `fetchCache` | `"use cache"` with `cacheLife` (when `cacheComponents: true`) |
 | `unstable_cache` | `"use cache"` |
-| `revalidateTag("x")` | `revalidateTag("x", "max")`, in Actions meist `updateTag("x")` |
+| `revalidateTag("x")` | `revalidateTag("x", "max")`, in Actions usually `updateTag("x")` |
 | `experimental.ppr`, `dynamicIO` | `cacheComponents: true` |
-| `next lint` | ESLint oder Biome direkt aufrufen |
+| `next lint` | run ESLint or Biome directly |
 | `images.domains` | `images.remotePatterns` |
-| Webpack | Turbopack ist Standard, zurück mit `--webpack` |
-| `serverRuntimeConfig`, AMP | entfernt, Umgebungsvariablen benutzen |
+| Webpack | Turbopack is the default, go back with `--webpack` |
+| `serverRuntimeConfig`, AMP | removed, use environment variables |
 
-Upgrade: `npx @next/codemod@canary upgrade latest`. Eine eigene `webpack`-Konfiguration lässt `next build` abbrechen, bis sie entfernt oder `--webpack` gesetzt ist.
+Upgrade: `npx @next/codemod@canary upgrade latest`. A custom `webpack` configuration makes `next build` fail until it is removed or `--webpack` is set.
 
-## Einrichten
+## Setup
 
 ```bash
 npx create-next-app@latest
@@ -39,31 +39,31 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  reactCompiler: true, // braucht babel-plugin-react-compiler
+  reactCompiler: true, // requires babel-plugin-react-compiler
   images: { remotePatterns: [new URL("https://images.example.com/**")] },
 };
 
 export default nextConfig;
 ```
 
-In bestehenden Projekten **zuerst nachsehen, ob `cacheComponents` an ist**: davon hängt ab, welches Cache-Modell gilt.
+In existing projects, **first check whether `cacheComponents` is on**: it determines which caching model applies.
 
-## Dateien
+## Files
 
-| Datei in `app/` | Aufgabe |
+| File in `app/` | Purpose |
 |---|---|
-| `page.tsx` | Seite zur Adresse |
-| `layout.tsx` | bleibt beim Navigieren erhalten, oberstes enthält `<html>` und `<body>` |
-| `template.tsx` | wie Layout, wird jedes Mal neu erzeugt |
-| `loading.tsx` | Ladeansicht (Suspense) |
-| `error.tsx` | Fehleransicht, muss `"use client"` sein |
-| `not-found.tsx` | 404, ausgelöst durch `notFound()` |
-| `route.ts` | API-Endpunkt, nicht neben `page.tsx` |
-| `default.tsx` | Pflicht für jeden parallelen Slot `@name` |
+| `page.tsx` | page for the address |
+| `layout.tsx` | persists across navigation, the root one contains `<html>` and `<body>` |
+| `template.tsx` | like a layout, but recreated every time |
+| `loading.tsx` | loading view (Suspense) |
+| `error.tsx` | error view, must be `"use client"` |
+| `not-found.tsx` | 404, triggered by `notFound()` |
+| `route.ts` | API endpoint, not next to `page.tsx` |
+| `default.tsx` | required for every parallel slot `@name` |
 
-Ordner: `[slug]` ein Teil, `[...slug]` mehrere, `[[...slug]]` auch keiner, `(gruppe)` ohne Einfluss auf die Adresse, `_privat` keine Route, `@slot` parallel, `(.)foto` abgefangene Route.
+Folders: `[slug]` one segment, `[...slug]` several, `[[...slug]]` also none, `(group)` no effect on the address, `_private` not a route, `@slot` parallel, `(.)photo` intercepted route.
 
-## Seite
+## Page
 
 ```tsx
 // app/blog/[slug]/page.tsx
@@ -88,7 +88,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
   return (
     <article>
       <h1>{post.title}</h1>
-      <Suspense fallback={<p>Kommentare laden …</p>}>
+      <Suspense fallback={<p>Loading comments …</p>}>
         <Comments slug={slug} />
       </Suspense>
     </article>
@@ -96,17 +96,17 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
 }
 ```
 
-`PageProps`, `LayoutProps` und `RouteContext` sind globale Typen, erzeugt von `next dev`, `next build` oder `next typegen`.
-In Client Components: `use(params)` oder `useParams()`, `useSearchParams()` (in `<Suspense>`), `useRouter()` aus `next/navigation`.
+`PageProps`, `LayoutProps` and `RouteContext` are global types, generated by `next dev`, `next build` or `next typegen`.
+In Client Components: `use(params)` or `useParams()`, `useSearchParams()` (inside `<Suspense>`), `useRouter()` from `next/navigation`.
 
 ## Cache Components
 
-Mit `cacheComponents: true` wird nichts von selbst zwischengespeichert. Jede Datenquelle ist eins von beiden:
+With `cacheComponents: true`, nothing is cached automatically. Every data source is one of two things:
 
-1. **Zwischengespeichert** mit `"use cache"`: Teil der vorab erzeugten Seite.
-2. **Zur Laufzeit** in `<Suspense>`: wird nachgeliefert.
+1. **Cached** with `"use cache"`: part of the prerendered page.
+2. **At request time** inside `<Suspense>`: streamed in later.
 
-Fehlt beides, meldet Next.js einen Fehler („blocking route“).
+If both are missing, Next.js reports an error ("blocking route").
 
 ```tsx
 import { cacheLife, cacheTag } from "next/cache";
@@ -119,31 +119,31 @@ export async function getPost(slug: string) {
 }
 ```
 
-- `"use cache"` steht am Anfang einer Datei, Komponente oder `async`-Funktion. Argumente gehören automatisch zum Schlüssel.
-- Darin sind `cookies()`, `headers()` und `searchParams` verboten: vorher lesen und als Argument übergeben. Alternative für nutzerbezogene Daten: `"use cache: private"`. Für gemeinsamen Speicher über Server hinweg: `"use cache: remote"`.
-- Argumente und Rückgabe müssen serialisierbar sein. `children` darf man durchreichen.
-- Für Zufall oder aktuelle Zeit zur Laufzeit vorher `await connection()` aus `next/server` aufrufen, innerhalb von `<Suspense>`.
+- `"use cache"` goes at the top of a file, component or `async` function. Arguments automatically become part of the key.
+- `cookies()`, `headers()` and `searchParams` are forbidden inside it: read them beforehand and pass them as arguments. Alternative for user-specific data: `"use cache: private"`. For storage shared across servers: `"use cache: remote"`.
+- Arguments and return values must be serializable. `children` may be passed through.
+- For randomness or the current time at request time, call `await connection()` from `next/server` first, inside `<Suspense>`.
 
-| `cacheLife` | Client | Neu prüfen | Verfällt |
+| `cacheLife` | Client | Revalidate | Expires |
 |---|---|---|---|
 | `seconds` | 30 s | 1 s | 1 min |
 | `minutes` | 5 min | 1 min | 1 h |
-| `hours` | 5 min | 1 h | 1 Tag |
-| `days` | 5 min | 1 Tag | 1 Woche |
-| `weeks` | 5 min | 1 Woche | 30 Tage |
-| `max` | 5 min | 30 Tage | 1 Jahr |
-| ohne Angabe | 5 min | 15 min | nie |
+| `hours` | 5 min | 1 h | 1 day |
+| `days` | 5 min | 1 day | 1 week |
+| `weeks` | 5 min | 1 week | 30 days |
+| `max` | 5 min | 30 days | 1 year |
+| not specified | 5 min | 15 min | never |
 
-### Aktualisieren
+### Updating
 
-| Funktion | Wo | Wirkung |
+| Function | Where | Effect |
 |---|---|---|
-| `updateTag("posts")` | nur Server Actions | sofort, der Nutzer sieht seine Änderung |
-| `revalidateTag("posts", "max")` | Actions und Route Handler | alte Fassung noch einmal zeigen, im Hintergrund erneuern |
-| `revalidatePath("/blog")` | beide | alles unter einer Adresse |
-| `refresh()` | Server Actions | nur nicht zwischengespeicherte Teile neu laden |
+| `updateTag("posts")` | Server Actions only | immediate, the user sees their change |
+| `revalidateTag("posts", "max")` | Actions and Route Handlers | show the old version once more, refresh in the background |
+| `revalidatePath("/blog")` | both | everything under an address |
+| `refresh()` | Server Actions | reload only the uncached parts |
 
-Ohne `cacheComponents` gilt das alte Modell: `fetch(url, { next: { revalidate: 60, tags: ["x"] } })`, `export const dynamic`. `fetch` ist seit 15 auch dort nicht mehr von selbst zwischengespeichert.
+Without `cacheComponents`, the old model applies: `fetch(url, { next: { revalidate: 60, tags: ["x"] } })`, `export const dynamic`. Since 15, `fetch` is no longer cached automatically there either.
 
 ## Server Actions
 
@@ -161,10 +161,10 @@ type FormState = { error?: string };
 
 export async function createPost(_prev: FormState, form: FormData): Promise<FormState> {
   const session = await getSession();
-  if (!session) return { error: "Bitte anmelden" };
+  if (!session) return { error: "Please sign in" };
 
   const input = Input.safeParse(Object.fromEntries(form));
-  if (!input.success) return { error: "Titel ist zu kurz" };
+  if (!input.success) return { error: "Title is too short" };
 
   const post = await insertPost({ ...input.data, authorId: session.userId });
   updateTag("posts");
@@ -172,23 +172,23 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
 }
 ```
 
-- Jede Action ist ein öffentlicher Endpunkt. **Anmeldung, Berechtigung und Eingaben in jeder Action prüfen**, nicht nur auf der Seite oder in `proxy.ts`.
-- `redirect()` und `notFound()` arbeiten mit Exceptions: nicht in `try` einschließen.
-- Im Formular mit `useActionState(createPost, {})` verwenden.
-- Daten **lesen** gehört in Server Components, nicht in Actions.
+- Every Action is a public endpoint. **Check authentication, authorization and input in every Action**, not just on the page or in `proxy.ts`.
+- `redirect()` and `notFound()` work by throwing exceptions: do not wrap them in `try`.
+- Use it in the form with `useActionState(createPost, {})`.
+- **Reading** data belongs in Server Components, not in Actions.
 
-## Route Handler
+## Route Handlers
 
 ```ts
 // app/api/posts/[id]/route.ts
 export async function GET(_request: Request, ctx: RouteContext<"/api/posts/[id]">) {
   const { id } = await ctx.params;
   const post = await getPost(id);
-  return post ? Response.json(post) : Response.json({ error: "Nicht gefunden" }, { status: 404 });
+  return post ? Response.json(post) : Response.json({ error: "Not found" }, { status: 404 });
 }
 ```
 
-Für Webhooks, mobile Apps und fremde Clients. Eigene Seiten lesen direkt aus der Datenbank statt über die eigene API.
+For webhooks, mobile apps and third-party clients. Your own pages read directly from the database instead of going through your own API.
 
 ## proxy.ts
 
@@ -204,15 +204,15 @@ export function proxy(request: NextRequest) {
 export const config = { matcher: ["/dashboard/:path*"] };
 ```
 
-Läuft nur mit der Node-Laufzeit. Wer die Edge-Laufzeit braucht, bleibt vorerst bei `middleware.ts`. Nur für schnelle Umleitungen: die echte Prüfung gehört an die Daten.
+Runs only on the Node runtime. If you need the Edge runtime, stay with `middleware.ts` for now. Use it only for quick redirects: the real check belongs next to the data.
 
 ## Client Components
 
-- `"use client"` so weit unten wie möglich. Eine Seite bleibt Server Component und bindet kleine interaktive Teile ein.
-- Geheimes schützen: `import "server-only"` in Dateien mit Datenbank oder Schlüsseln.
-- Nur Variablen mit `NEXT_PUBLIC_` erreichen den Browser, fest eingebaut beim Build.
+- Place `"use client"` as far down as possible. A page stays a Server Component and includes small interactive parts.
+- Protect secrets: `import "server-only"` in files with database access or keys.
+- Only variables with `NEXT_PUBLIC_` reach the browser, hard-coded at build time.
 
-## Bilder, Schriften, Metadaten
+## Images, fonts, metadata
 
 ```tsx
 import Image from "next/image";
@@ -220,31 +220,31 @@ import { Inter } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-<Image src="/hero.jpg" alt="Blick auf den See" width={1200} height={600} preload sizes="100vw" />;
+<Image src="/hero.jpg" alt="View of the lake" width={1200} height={600} preload sizes="100vw" />;
 ```
 
-- `sizes` angeben, sobald das Bild nicht volle Breite hat. `fill` braucht ein Elternteil mit `position: relative`.
-- Lokale Bilder mit `?v=1` müssen in `images.localPatterns` mit `search` erlaubt werden.
-- `metadata` oder `generateMetadata` nur in Server Components. `metadataBase` im obersten Layout setzen.
-- Besondere Dateien: `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, `icon.svg`, `manifest.ts`.
+- Set `sizes` whenever the image is not full width. `fill` needs a parent with `position: relative`.
+- Local images with `?v=1` must be allowed in `images.localPatterns` with `search`.
+- `metadata` or `generateMetadata` only in Server Components. Set `metadataBase` in the root layout.
+- Special files: `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, `icon.svg`, `manifest.ts`.
 
 ## Navigation
 
-`<Link href="/x">` lädt vor. Nach Aktionen `router.push`. Aktiver Link: `usePathname()` in einer kleinen Client Component.
+`<Link href="/x">` prefetches. After actions, use `router.push`. Active link: `usePathname()` in a small Client Component.
 
-## Betrieb
+## Deployment
 
-- Selbst hosten: `output: "standalone"`, dann `node .next/standalone/server.js`. Bei mehreren Servern gemeinsamen Cache-Handler einrichten.
-- Rein statisch: `output: "export"`, ohne Actions und ohne Bildoptimierung.
-- Fehlerüberwachung: `instrumentation.ts` mit `register` und `onRequestError`.
+- Self-hosting: `output: "standalone"`, then `node .next/standalone/server.js`. With several servers, set up a shared cache handler.
+- Fully static: `output: "export"`, without Actions and without image optimization.
+- Error monitoring: `instrumentation.ts` with `register` and `onRequestError`.
 
-## Fehler
+## Errors
 
-| Meldung | Lösung |
+| Message | Solution |
 |---|---|
 | `params` should be awaited | `await params` |
-| Uncached data was accessed outside of `<Suspense>` | `"use cache"` oder `<Suspense>` |
-| Event handlers cannot be passed to Client Component props | `"use client"` in die Komponente mit dem Handler |
-| Functions cannot be passed directly | Server Action daraus machen oder im Client definieren |
-| Hydration failed | Skill `react`, Abschnitt Fehler |
-| Änderung erscheint nicht | `updateTag` vergessen oder Tag falsch geschrieben |
+| Uncached data was accessed outside of `<Suspense>` | `"use cache"` or `<Suspense>` |
+| Event handlers cannot be passed to Client Component props | `"use client"` in the component with the handler |
+| Functions cannot be passed directly | turn it into a Server Action or define it on the client |
+| Hydration failed | `react` skill, section Errors |
+| Change does not appear | `updateTag` forgotten or tag misspelled |

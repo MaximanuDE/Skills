@@ -1,0 +1,10 @@
+sources/
+node_modules/
+target/
+build/
+.gradle/
+.next/
+.astro/
+dist/
+next-env.d.ts
+*.tsbuildinfo

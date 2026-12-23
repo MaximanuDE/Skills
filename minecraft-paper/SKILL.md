@@ -1,27 +1,27 @@
 ---
 name: minecraft-paper
-description: Paper-Plugins für Minecraft-Server in Java oder Kotlin entwickeln, Stand Minecraft 26.4 und Java 25. Laden bei plugin.yml, paper-plugin.yml, JavaPlugin, Bukkit, Spigot, Folia, Brigadier-Befehlen, Adventure und MiniMessage, Events, Schedulern, PersistentDataContainer, Data Components, Inventar-GUIs, paperweight oder run-paper.
+description: Develop Paper plugins for Minecraft servers in Java or Kotlin, current as of Minecraft 26.4 and Java 25. Load when working with plugin.yml, paper-plugin.yml, JavaPlugin, Bukkit, Spigot, Folia, Brigadier commands, Adventure and MiniMessage, events, schedulers, PersistentDataContainer, data components, inventory GUIs, paperweight or run-paper.
 ---
 
-# Paper-Plugins
+# Paper plugins
 
-Stand: **Minecraft 26.4.1**, **Java 25**. Doku: https://docs.papermc.io, Javadoc: https://jd.papermc.io/paper/
+As of: **Minecraft 26.4.1**, **Java 25**. Docs: https://docs.papermc.io, Javadoc: https://jd.papermc.io/paper/
 
-## Versionen
+## Versions
 
-- Seit 2026 zählt Minecraft nach Jahr: nach 1.21.11 kamen 26.1, 26.2, 26.3, 26.4. Eine Version „1.22“ gibt es nicht.
-- API-Version ab 26.1: `26.4.1.build.+`. Bis 1.21.11: `1.21.11-R0.1-SNAPSHOT`.
-- Ab 26.1 ist Java 25 Pflicht, ab 1.20.5 Java 21.
-- Paper entwickelt sich eigenständig neben Spigot. Neue Paper-API gibt es auf Spigot nicht. Fragen, falls das Plugin auch dort laufen soll.
+- Since 2026, Minecraft versions are numbered by year: 1.21.11 was followed by 26.1, 26.2, 26.3, 26.4. There is no version "1.22".
+- API version from 26.1: `26.4.1.build.+`. Up to 1.21.11: `1.21.11-R0.1-SNAPSHOT`.
+- Java 25 is required from 26.1, Java 21 from 1.20.5.
+- Paper is developed independently of Spigot. New Paper API does not exist on Spigot. Ask if the plugin should also run there.
 
-## Projekt
+## Project
 
 `build.gradle.kts`:
 
 ```kotlin
 plugins {
     java
-    id("xyz.jpenilla.run-paper") version "3.2.0" // Testserver: ./gradlew runServer
+    id("xyz.jpenilla.run-paper") version "3.2.0" // Test server: ./gradlew runServer
 }
 
 group = "net.example"
@@ -55,7 +55,7 @@ name: Homes
 version: ${version}
 main: net.example.homes.HomesPlugin
 api-version: '26.4'
-description: Speichert Homes
+description: Stores homes
 softdepend: [Vault]
 libraries:
   - com.zaxxer:HikariCP:7.1.0
@@ -64,10 +64,10 @@ permissions:
     default: true
 ```
 
-- `libraries` lädt Abhängigkeiten von Maven Central zur Laufzeit. Andernfalls mit dem Shadow-Plugin einpacken **und umbenennen** (`relocate`).
-- `paper-plugin.yml` ist die neuere, noch experimentelle Alternative mit `bootstrapper`, `loader` und getrennten Classloadern. Nötig nur für Registry-Änderungen beim Start, etwa eigene Verzauberungen. Abhängigkeiten stehen dort unter `dependencies.server.<Name>` mit `load: BEFORE|AFTER|OMIT`, `required` und `join-classpath`. Ein Feld `commands` gibt es nicht.
+- `libraries` loads dependencies from Maven Central at runtime. Otherwise bundle them with the Shadow plugin **and relocate them** (`relocate`).
+- `paper-plugin.yml` is the newer, still experimental alternative with `bootstrapper`, `loader` and separate classloaders. It is only needed for registry changes at startup, such as custom enchantments. Dependencies go under `dependencies.server.<Name>` with `load: BEFORE|AFTER|OMIT`, `required` and `join-classpath`. There is no `commands` field.
 
-## Hauptklasse
+## Main class
 
 ```java
 public final class HomesPlugin extends JavaPlugin {
@@ -77,19 +77,19 @@ public final class HomesPlugin extends JavaPlugin {
         var homes = new HomeService(this);
         getServer().getPluginManager().registerEvents(new HomeListener(), this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
-            event -> event.registrar().register(HomeCommand.create(homes), "Teleportiert zum Home", List.of("h")));
+            event -> event.registrar().register(HomeCommand.create(homes), "Teleports to a home", List.of("h")));
     }
 
     @Override
     public void onDisable() {
-        // offene Daten sichern, Verbindungen schließen
+        // save pending data, close connections
     }
 }
 ```
 
-Abhängigkeiten über den Konstruktor weiterreichen statt über ein statisches `getInstance()`. `/reload` nicht unterstützen: Server neu starten.
+Pass dependencies through the constructor instead of using a static `getInstance()`. Do not support `/reload`: restart the server.
 
-## Befehle (Brigadier)
+## Commands (Brigadier)
 
 ```java
 public final class HomeCommand {
@@ -101,7 +101,7 @@ public final class HomeCommand {
                     .executes(ctx -> {
                         if (!(ctx.getSource().getExecutor() instanceof Player player)) return 0;
                         homes.set(player, StringArgumentType.getString(ctx, "name"));
-                        player.sendRichMessage("<green>Home gespeichert");
+                        player.sendRichMessage("<green>Home saved");
                         return Command.SINGLE_SUCCESS;
                     })))
             .then(Commands.argument("name", StringArgumentType.word())
@@ -113,21 +113,21 @@ public final class HomeCommand {
                     }
                     return builder.buildFuture();
                 })
-                .executes(ctx -> { /* teleportieren */ return Command.SINGLE_SUCCESS; }))
+                .executes(ctx -> { /* teleport */ return Command.SINGLE_SUCCESS; }))
             .build();
     }
 }
 ```
 
-- `getSender()` hat den Befehl geschickt, `getExecutor()` führt ihn aus (`/execute as`).
-- Minecraft-Typen über `ArgumentTypes`: `player()`, `players()`, `entity()`, `blockPosition()`, `itemStack()`, `world()`, `component()`, `key()`, `time()`. Selektoren liefern einen Resolver:
+- `getSender()` sent the command, `getExecutor()` executes it (`/execute as`).
+- Minecraft types via `ArgumentTypes`: `player()`, `players()`, `entity()`, `blockPosition()`, `itemStack()`, `world()`, `component()`, `key()`, `time()`. Selectors return a resolver:
 
 ```java
 var targets = ctx.getArgument("targets", PlayerSelectorArgumentResolver.class).resolve(ctx.getSource());
 ```
 
-- Einfache Befehle: `BasicCommand` implementieren und in `onEnable` mit `registerCommand("spawn", new SpawnCommand())` anmelden.
-- So registrierte Befehle stehen **nicht** in `plugin.yml`. `getCommand("x").setExecutor(…)` ist der alte Weg.
+- Simple commands: implement `BasicCommand` and register it in `onEnable` with `registerCommand("spawn", new SpawnCommand())`.
+- Commands registered this way do **not** go in `plugin.yml`. `getCommand("x").setExecutor(…)` is the old way.
 
 ## Events
 
@@ -140,20 +140,20 @@ public final class HomeListener implements Listener {
 }
 ```
 
-- Reihenfolge: `LOWEST` → `HIGHEST` → `MONITOR`. In `MONITOR` nur beobachten, nichts ändern.
-- `PlayerInteractEvent` kommt für beide Hände: `event.getHand() == EquipmentSlot.HAND` prüfen.
-- `PlayerMoveEvent` feuert ständig. Mit `event.hasChangedBlock()` früh aussteigen.
-- `AsyncChatEvent` und `AsyncPlayerPreLoginEvent` laufen **nicht** auf dem Hauptthread.
-- Eigenes Event: von `Event` ableiten, `HandlerList` samt statischem `getHandlerList()`, auslösen mit `callEvent()`.
+- Order: `LOWEST` → `HIGHEST` → `MONITOR`. In `MONITOR`, only observe and change nothing.
+- `PlayerInteractEvent` fires for both hands: check `event.getHand() == EquipmentSlot.HAND`.
+- `PlayerMoveEvent` fires constantly. Exit early with `event.hasChangedBlock()`.
+- `AsyncChatEvent` and `AsyncPlayerPreLoginEvent` do **not** run on the main thread.
+- Custom event: extend `Event`, add a `HandlerList` with a static `getHandlerList()`, fire it with `callEvent()`.
 
 ## Text (Adventure)
 
-Nie `ChatColor`, `§` oder `String`-Varianten wie `setDisplayName` verwenden.
+Never use `ChatColor`, `§` or `String` variants such as `setDisplayName`.
 
 ```java
-player.sendMessage(Component.text("Hallo ", NamedTextColor.GREEN).append(player.displayName()));
-player.sendRichMessage("<gold>Willkommen <name>", Placeholder.component("name", player.displayName()));
-player.showTitle(Title.title(Component.text("Los!"), Component.empty()));
+player.sendMessage(Component.text("Hello ", NamedTextColor.GREEN).append(player.displayName()));
+player.sendRichMessage("<gold>Welcome <name>", Placeholder.component("name", player.displayName()));
+player.showTitle(Title.title(Component.text("Go!"), Component.empty()));
 player.sendActionBar(MiniMessage.miniMessage().deserialize("<gradient:red:gold>Combo"));
 
 @EventHandler
@@ -163,7 +163,7 @@ public void onChat(AsyncChatEvent event) {
 }
 ```
 
-Eingaben von Spielern immer mit `Placeholder.unparsed(…)` einsetzen, sonst schleusen sie Tags ein. Reiner Text: `PlainTextComponentSerializer.plainText().serialize(component)`.
+Always insert player input with `Placeholder.unparsed(…)`, otherwise players can inject tags. Plain text: `PlainTextComponentSerializer.plainText().serialize(component)`.
 
 ## Items
 
@@ -171,8 +171,8 @@ Eingaben von Spielern immer mit `Placeholder.unparsed(…)` einsetzen, sonst sch
 static final NamespacedKey ID = new NamespacedKey("homes", "item_id");
 
 ItemStack item = ItemStack.of(Material.DIAMOND_SWORD);
-item.setData(DataComponentTypes.ITEM_NAME, Component.text("Klinge", NamedTextColor.RED));
-item.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(Component.text("Scharf"))));
+item.setData(DataComponentTypes.ITEM_NAME, Component.text("Blade", NamedTextColor.RED));
+item.setData(DataComponentTypes.LORE, ItemLore.lore(List.of(Component.text("Sharp"))));
 item.setData(DataComponentTypes.ITEM_MODEL, Key.key("homes", "blade"));
 item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
 item.unsetData(DataComponentTypes.TOOL);
@@ -181,14 +181,14 @@ item.editPersistentDataContainer(pdc -> pdc.set(ID, PersistentDataType.STRING, "
 boolean isBlade = "blade".equals(item.getPersistentDataContainer().get(ID, PersistentDataType.STRING));
 ```
 
-- `setData` setzt, `unsetData` entfernt auch den Standard des Materials, `resetData` stellt ihn her.
-- `getItemMeta()` liefert eine Kopie. Nur mit `item.editMeta(meta -> …)` ändern.
-- Eigene Items am PDC erkennen, nie an Name oder Lore.
-- PDC gibt es auch an Entities, Chunks, Welten und Tile-Entities. Bei Letzteren danach `state.update()`.
+- `setData` sets a value, `unsetData` also removes the material's default, `resetData` restores it.
+- `getItemMeta()` returns a copy. Only modify it with `item.editMeta(meta -> …)`.
+- Identify custom items by PDC, never by name or lore.
+- PDC is also available on entities, chunks, worlds and tile entities. For the latter, call `state.update()` afterwards.
 
-## Inventar-GUI
+## Inventory GUI
 
-Über einen eigenen `InventoryHolder` erkennen, nicht über den Titel:
+Identify it by a custom `InventoryHolder`, not by its title:
 
 ```java
 public final class ShopMenu implements InventoryHolder {
@@ -206,16 +206,16 @@ public final class ShopMenu implements InventoryHolder {
 public void onClick(InventoryClickEvent event) {
     if (!(event.getInventory().getHolder(false) instanceof ShopMenu)) return;
     event.setCancelled(true);
-    if (event.getRawSlot() == 13) { /* kaufen */ }
+    if (event.getRawSlot() == 13) { /* buy */ }
 }
 ```
 
-Auch `InventoryDragEvent` abbrechen. Im Klick-Event ein Inventar nur einen Tick später öffnen oder schließen.
-Echte Amboss- oder Werkbankfenster: `MenuType.ANVIL.builder().title(…).build(player).open()`.
+Cancel `InventoryDragEvent` as well. From the click event, open or close an inventory only one tick later.
+Real anvil or crafting table windows: `MenuType.ANVIL.builder().title(…).build(player).open()`.
 
-## Zeit und Threads
+## Time and threads
 
-20 Ticks sind eine Sekunde, ein Tick hat 50 ms.
+20 ticks are one second, one tick is 50 ms.
 
 ```java
 var scheduler = getServer().getScheduler();
@@ -224,44 +224,44 @@ scheduler.runTaskTimer(this, task -> { if (done()) task.cancel(); }, 0, 20);
 
 UUID id = player.getUniqueId();
 scheduler.runTaskAsynchronously(this, () -> {
-    var data = database.load(id);                       // Datei, Datenbank, HTTP
-    scheduler.runTask(this, () -> apply(id, data));     // Welt, Spieler, Inventar
+    var data = database.load(id);                       // file, database, HTTP
+    scheduler.runTask(this, () -> apply(id, data));     // world, player, inventory
 });
 ```
 
-- Auf dem Hauptthread nie auf Datei, Datenbank oder Netz warten. Außerhalb des Hauptthreads nie Welt oder Entities anfassen.
-- Chunks: `world.getChunkAtAsync(…)`, Teleport: `player.teleportAsync(…)`.
-- Spieler nie als `Player` in Maps halten, sondern als `UUID`, und bei `PlayerQuitEvent` aufräumen.
+- Never wait for files, databases or the network on the main thread. Never touch the world or entities off the main thread.
+- Chunks: `world.getChunkAtAsync(…)`, teleport: `player.teleportAsync(…)`.
+- Never keep players in maps as `Player`, use `UUID` instead, and clean up on `PlayerQuitEvent`.
 
 ### Folia
 
-Folia hat keinen Hauptthread. Diese Scheduler funktionieren auf Paper und Folia:
+Folia has no main thread. These schedulers work on both Paper and Folia:
 
-| Scheduler | Wofür |
+| Scheduler | Used for |
 |---|---|
-| `entity.getScheduler()` | alles an einer Entity |
-| `server.getRegionScheduler()` | Blöcke an einem Ort |
-| `server.getGlobalRegionScheduler()` | Zeit, Wetter, Allgemeines |
-| `server.getAsyncScheduler()` | Ein- und Ausgabe |
+| `entity.getScheduler()` | anything on an entity |
+| `server.getRegionScheduler()` | blocks at a location |
+| `server.getGlobalRegionScheduler()` | time, weather, general tasks |
+| `server.getAsyncScheduler()` | input and output |
 
-In `plugin.yml` `folia-supported: true` setzen, erst wenn wirklich alles umgestellt ist.
+Set `folia-supported: true` in `plugin.yml` only once everything has really been converted.
 
-## Konfiguration und Daten
+## Configuration and data
 
-- `getConfig().getInt("max-homes", 3)`, neu laden mit `reloadConfig()`. Werte einmal in ein Record einlesen statt überall abzufragen.
-- Kleine Daten: YAML in `getDataFolder()`. Viele Spieler: SQLite oder MariaDB mit HikariCP und `PreparedStatement`.
+- `getConfig().getInt("max-homes", 3)`, reload with `reloadConfig()`. Read values once into a record instead of querying them everywhere.
+- Small data: YAML in `getDataFolder()`. Many players: SQLite or MariaDB with HikariCP and `PreparedStatement`.
 
-## Weitere API
+## More API
 
 - Registries: `RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)`.
-- Rezepte: `ShapedRecipe` mit `NamespacedKey`, dann `server.addRecipe(recipe)`.
-- Displays: `world.spawn(loc, TextDisplay.class, d -> d.text(Component.text("Hi")))`. Alles vor dem Sichtbarwerden im Lambda setzen.
-- Interne Klassen (NMS): Gradle-Plugin `io.papermc.paperweight.userdev` mit `paperweight.paperDevBundle("26.4.1.build.+")` statt `paper-api`. Bricht bei jeder Version, also nur, wenn die API nicht reicht.
+- Recipes: `ShapedRecipe` with `NamespacedKey`, then `server.addRecipe(recipe)`.
+- Displays: `world.spawn(loc, TextDisplay.class, d -> d.text(Component.text("Hi")))`. Set everything in the lambda, before the entity becomes visible.
+- Internal classes (NMS): Gradle plugin `io.papermc.paperweight.userdev` with `paperweight.paperDevBundle("26.4.1.build.+")` instead of `paper-api`. It breaks with every version, so use it only when the API is not enough.
 
-## Prüfliste
+## Checklist
 
-- [ ] Kein `ChatColor`, kein `§`, kein `new ItemStack(…)` ohne Grund
-- [ ] Kein Blockieren auf dem Hauptthread
-- [ ] Rechte bei jedem Befehl, Eingaben geprüft
-- [ ] Alles in `onDisable` aufgeräumt
-- [ ] Mit `./gradlew runServer` gestartet und das Log ohne Fehler
+- [ ] No `ChatColor`, no `§`, no `new ItemStack(…)` without a reason
+- [ ] No blocking on the main thread
+- [ ] Permissions on every command, input validated
+- [ ] Everything cleaned up in `onDisable`
+- [ ] Started with `./gradlew runServer` and the log shows no errors

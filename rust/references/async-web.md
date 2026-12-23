@@ -1,4 +1,4 @@
-# Async, Web, Datenbank
+# Async, web, database
 
 ## Tokio
 
@@ -12,7 +12,7 @@ async fn main() -> anyhow::Result<()> {
         set.spawn(async move { load_user(id).await });
     }
     while let Some(result) = set.join_next().await {
-        let user = result??; // Task-Fehler, dann eigener Fehler
+        let user = result??; // task error, then our own error
         println!("{}", user.name);
     }
 
@@ -21,13 +21,13 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-- Ein Future tut nichts, bis es mit `.await` oder `spawn` läuft.
-- `tokio::spawn` verlangt `Send + 'static`: Daten hineinverschieben oder `Arc` klonen.
-- Nie blockieren: statt `std::thread::sleep` `tokio::time::sleep`, schwere Rechnung in `tokio::task::spawn_blocking`.
-- Einen `std::sync::MutexGuard` nie über `.await` halten. Sperre in einem Block enden lassen oder, falls nötig, `tokio::sync::Mutex` nehmen.
-- `select!` bricht die übrigen Zweige ab. Dort nur Futures verwenden, die Abbruch vertragen, z. B. `recv()`.
+- A future does nothing until it is run with `.await` or `spawn`.
+- `tokio::spawn` requires `Send + 'static`: move data in or clone an `Arc`.
+- Never block: `tokio::time::sleep` instead of `std::thread::sleep`, heavy computation in `tokio::task::spawn_blocking`.
+- Never hold a `std::sync::MutexGuard` across `.await`. Let the lock end in a block or, if necessary, use `tokio::sync::Mutex`.
+- `select!` cancels the remaining branches. Only use futures there that tolerate cancellation, e.g. `recv()`.
 
-Kanäle: `mpsc` (viele Sender, ein Empfänger), `oneshot` (eine Antwort), `broadcast` (alle bekommen alles), `watch` (nur neuester Wert). Sauber beenden: `CancellationToken` aus `tokio-util` und `tokio::signal::ctrl_c()`.
+Channels: `mpsc` (many senders, one receiver), `oneshot` (one response), `broadcast` (everyone gets everything), `watch` (latest value only). Clean shutdown: `CancellationToken` from `tokio-util` and `tokio::signal::ctrl_c()`.
 
 ## axum 0.8
 
@@ -94,17 +94,17 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-- Pfade seit 0.8: `/{id}` und `/{*rest}`. Das alte `/:id` bricht beim Start ab.
-- Der Extractor, der den Body liest (`Json`, `Form`), steht immer als **letzter** Parameter.
-- Unklare Fehlermeldung bei einem Handler: `#[axum::debug_handler]` davorsetzen.
-- CORS, Protokoll, Kompression, Zeitgrenzen: `tower-http` mit `.layer(…)`.
+- Paths since 0.8: `/{id}` and `/{*rest}`. The old `/:id` panics at startup.
+- The extractor that reads the body (`Json`, `Form`) is always the **last** parameter.
+- Unclear error message for a handler: put `#[axum::debug_handler]` in front of it.
+- CORS, logging, compression, timeouts: `tower-http` with `.layer(…)`.
 
 ## sqlx
 
-- `query!("…", id)` prüft SQL beim Übersetzen gegen die Datenbank. Für CI ohne Datenbank `cargo sqlx prepare` ausführen und `.sqlx/` einchecken.
-- Werte nur mit `bind` übergeben, nie per `format!`.
-- Migrationen: `sqlx migrate add <name>`, im Programm `sqlx::migrate!().run(&db).await?`.
-- Transaktion: `let mut tx = db.begin().await?;`, ausführen auf `&mut *tx`, dann `tx.commit().await?`. Ohne `commit` wird zurückgerollt.
+- `query!("…", id)` checks SQL against the database at compile time. For CI without a database, run `cargo sqlx prepare` and commit `.sqlx/`.
+- Pass values only with `bind`, never via `format!`.
+- Migrations: `sqlx migrate add <name>`, in the program `sqlx::migrate!().run(&db).await?`.
+- Transaction: `let mut tx = db.begin().await?;`, execute on `&mut *tx`, then `tx.commit().await?`. Without `commit` it is rolled back.
 
 ## reqwest
 
@@ -113,7 +113,7 @@ let client = reqwest::Client::builder().timeout(Duration::from_secs(10)).build()
 let user: User = client.get(url).bearer_auth(token).send().await?.error_for_status()?.json().await?;
 ```
 
-Den `Client` einmal anlegen und wiederverwenden. `error_for_status()` nicht vergessen: ein Status 404 ist sonst kein Fehler.
+Create the `Client` once and reuse it. Do not forget `error_for_status()`: otherwise a 404 status is not an error.
 
 ## serde
 

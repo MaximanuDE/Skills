@@ -1,69 +1,69 @@
 ---
 name: react
-description: React 19 mit Hooks, Actions, Suspense, React Compiler und View Transitions, Stand 19.3. Laden bei React-Komponenten in .jsx oder .tsx, useState, useEffect, useActionState, useOptimistic, use, Server Components, Formularen, Kontext, Leistung oder Fehlern wie „Too many re-renders“ und Hydration-Fehlern.
+description: React 19 with Hooks, Actions, Suspense, React Compiler and View Transitions, as of 19.3. Load when working with React components in .jsx or .tsx, useState, useEffect, useActionState, useOptimistic, use, Server Components, forms, context, performance, or errors such as "Too many re-renders" and hydration errors.
 ---
 
 # React
 
-Stand: **React 19.3.1**, React Compiler 1.0. Doku: https://react.dev
+As of: **React 19.3.1**, React Compiler 1.0. Docs: https://react.dev
 
-Mit Next.js zusätzlich den Skill `nextjs` laden. Neues Projekt ohne Framework: `npm create vite@latest` mit Vorlage `react-ts`. Create React App ist eingestellt.
+With Next.js, also load the `nextjs` skill. New project without a framework: `npm create vite@latest` with the `react-ts` template. Create React App is discontinued.
 
-## Was sich mit 19 geändert hat
+## What changed with 19
 
-| Früher | Jetzt |
+| Before | Now |
 |---|---|
-| `forwardRef` | `ref` ist eine normale Prop |
+| `forwardRef` | `ref` is a normal prop |
 | `<Ctx.Provider value>` | `<Ctx value>` |
-| `useContext(Ctx)` | geht weiter, `use(Ctx)` darf auch in Bedingungen stehen |
-| Laden im `useEffect` | Server Component, `use(promise)` oder TanStack Query |
-| `isLoading` und `error` von Hand | `useActionState`, `<form action={…}>` |
-| `useMemo`, `useCallback`, `memo` überall | React Compiler |
-| react-helmet | `<title>` und `<meta>` direkt in der Komponente |
-| `propTypes`, `defaultProps` | TypeScript, Vorgabewerte in der Funktion |
+| `useContext(Ctx)` | still works, `use(Ctx)` may also be used inside conditions |
+| loading in `useEffect` | Server Component, `use(promise)` or TanStack Query |
+| `isLoading` and `error` by hand | `useActionState`, `<form action={…}>` |
+| `useMemo`, `useCallback`, `memo` everywhere | React Compiler |
+| react-helmet | `<title>` and `<meta>` directly in the component |
+| `propTypes`, `defaultProps` | TypeScript, default values in the function |
 | `ReactDOM.render` | `createRoot(el).render(<App />)` |
 
 - **19.2:** `<Activity>`, `useEffectEvent`, `cacheSignal`.
-- **19.3:** `<ViewTransition>` ist stabil, Refs an Fragmenten, `browser()` aus `react-dom`.
+- **19.3:** `<ViewTransition>` is stable, refs on Fragments, `browser()` from `react-dom`.
 
-## Regeln
+## Rules
 
-1. Komponenten sind **rein**: beim Rendern nichts verändern, kein `Math.random()`, kein `Date.now()`, kein Lesen von `ref.current`.
-2. Hooks nur auf oberster Ebene, nie nach einem frühen `return`. Ausnahme: `use`.
-3. Zustand nie direkt ändern: `setItems([...items, item])`, nicht `items.push(item)`.
-4. `key` ist eine stabile ID aus den Daten, nicht der Index.
+1. Components are **pure**: change nothing while rendering, no `Math.random()`, no `Date.now()`, no reading of `ref.current`.
+2. Hooks only at the top level, never after an early `return`. Exception: `use`.
+3. Never mutate state directly: `setItems([...items, item])`, not `items.push(item)`.
+4. `key` is a stable ID from the data, not the index.
 
-`eslint-plugin-react-hooks` prüft das. Meldungen nicht abschalten, sondern Ursache beheben.
+`eslint-plugin-react-hooks` checks this. Do not silence its messages, fix the cause.
 
-## Zustand
+## State
 
 ```tsx
 const [count, setCount] = useState(0);
-setCount((c) => c + 1);                        // hängt vom alten Wert ab
-const [data] = useState(() => expensiveInit()); // nur einmal rechnen
+setCount((c) => c + 1);                        // depends on the old value
+const [data] = useState(() => expensiveInit()); // compute only once
 ```
 
-- **Nichts doppelt speichern.** Was sich berechnen lässt, beim Rendern berechnen: `const visible = items.filter(…)`.
-- Zustand so nah wie möglich an der Verwendung. Braucht ihn eine Schwester, zum gemeinsamen Elternteil heben.
-- Zustand zurücksetzen: der Komponente einen anderen `key` geben, z. B. `<Profile key={userId} />`.
-- Viele zusammenhängende Felder: `useReducer`.
-- Filter, Seite und Suche gehören in die URL, Serverdaten in einen Cache (Framework oder TanStack Query), nicht in globalen Zustand.
+- **Do not store anything twice.** Whatever can be computed, compute while rendering: `const visible = items.filter(…)`.
+- Keep state as close as possible to where it is used. If a sibling needs it, lift it to the common parent.
+- Reset state: give the component a different `key`, e.g. `<Profile key={userId} />`.
+- Many related fields: `useReducer`.
+- Filters, page and search belong in the URL, server data in a cache (framework or TanStack Query), not in global state.
 
-## Effekte sind die Ausnahme
+## Effects are the exception
 
-Ein Effekt verbindet mit etwas **außerhalb** von React: Abo, Timer, fremde Bibliothek.
+An Effect connects to something **outside** React: a subscription, a timer, a third-party library.
 
-| Aufgabe | Statt Effekt |
+| Task | Instead of an Effect |
 |---|---|
-| Wert aus Props ableiten | beim Rendern rechnen |
-| auf Klick reagieren | im Event-Handler |
-| Zustand bei neuer Prop leeren | `key` ändern |
-| Daten laden | Server Component, `use`, TanStack Query |
-| Fremden Speicher lesen | `useSyncExternalStore` |
+| derive a value from props | compute while rendering |
+| react to a click | in the event handler |
+| clear state when a prop changes | change the `key` |
+| load data | Server Component, `use`, TanStack Query |
+| read an external store | `useSyncExternalStore` |
 
 ```tsx
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
-  const onConnected = useEffectEvent(() => notify("Verbunden", theme)); // liest immer das aktuelle theme
+  const onConnected = useEffectEvent(() => notify("Connected", theme)); // always reads the current theme
 
   useEffect(() => {
     const connection = connect(roomId);
@@ -75,9 +75,9 @@ function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
 }
 ```
 
-Im Strict Mode läuft jeder Effekt bei der Entwicklung zweimal. Stört das, fehlt das Aufräumen.
+In Strict Mode, every Effect runs twice during development. If that causes problems, the cleanup is missing.
 
-## Formulare und Actions
+## Forms and Actions
 
 ```tsx
 import { useActionState, useOptimistic } from "react";
@@ -86,8 +86,8 @@ import { useFormStatus } from "react-dom";
 type FormState = { error?: string };
 
 function SubmitButton() {
-  const { pending } = useFormStatus(); // nur unterhalb des Formulars
-  return <button disabled={pending}>{pending ? "Speichert …" : "Speichern"}</button>;
+  const { pending } = useFormStatus(); // only inside the form's subtree
+  return <button disabled={pending}>{pending ? "Saving …" : "Save"}</button>;
 }
 
 function NameForm({ save }: { save: (name: string) => Promise<string | null> }) {
@@ -115,10 +115,10 @@ function Like({ likes, like }: { likes: number; like: () => Promise<void> }) {
 }
 ```
 
-- Erwartete Fehler als Zustand **zurückgeben**, unerwartete werfen: sie landen in der Error Boundary.
-- Unkontrollierte Felder leert React nach erfolgreicher Action. Soll die Eingabe bleiben, sie mit zurückgeben und als `defaultValue` setzen.
+- **Return** expected errors as state, throw unexpected ones: they end up in the Error Boundary.
+- React clears uncontrolled fields after a successful Action. If the input should stay, return it as well and set it as `defaultValue`.
 
-## Laden mit Suspense
+## Loading with Suspense
 
 ```tsx
 import { Suspense, use } from "react";
@@ -128,24 +128,24 @@ function Comments({ promise }: { promise: Promise<Comment[]> }) {
   return <ul>{comments.map((c) => <li key={c.id}>{c.text}</li>)}</ul>;
 }
 
-<ErrorBoundary fallback={<p>Fehler beim Laden</p>}>
+<ErrorBoundary fallback={<p>Failed to load</p>}>
   <Suspense fallback={<Skeleton />}>
     <Comments promise={commentsPromise} />
   </Suspense>
 </ErrorBoundary>;
 ```
 
-Das Promise darf **nicht** beim Rendern der Client-Komponente entstehen, sonst lädt es endlos neu. Es kommt vom Server, aus einem Cache oder aus einem Event. `ErrorBoundary` liefert das Paket `react-error-boundary`.
+The promise must **not** be created while rendering the Client Component, otherwise it reloads endlessly. It comes from the server, a cache or an event. `ErrorBoundary` comes from the `react-error-boundary` package.
 
-Dringend und nicht dringend trennen:
+Separate urgent from non-urgent updates:
 
 ```tsx
 const [isPending, startTransition] = useTransition();
-startTransition(() => setTab("posts")); // alte Ansicht bleibt bedienbar
-const deferred = useDeferredValue(query); // langsame Liste hinkt nach, Eingabe bleibt flüssig
+startTransition(() => setTab("posts")); // old view stays interactive
+const deferred = useDeferredValue(query); // slow list lags behind, input stays smooth
 ```
 
-## Verstecken und Übergänge
+## Hiding and transitions
 
 ```tsx
 <Activity mode={tab === "chat" ? "visible" : "hidden"}>
@@ -157,40 +157,40 @@ const deferred = useDeferredValue(query); // langsame Liste hinkt nach, Eingabe 
 </ViewTransition>
 ```
 
-- `<Activity>` behält Zustand und Eingaben, beendet aber die Effekte, solange es versteckt ist.
-- `<ViewTransition>` animiert nur Änderungen aus Transition, Suspense oder `useDeferredValue`. Ein gewöhnliches `setState` animiert nicht. Gemeinsame Elemente über `name`, Aussehen über CSS (`::view-transition-old(…)`), Art der Navigation mit `addTransitionType("forward")`.
+- `<Activity>` keeps state and input, but stops the Effects while it is hidden.
+- `<ViewTransition>` only animates changes from a Transition, Suspense or `useDeferredValue`. An ordinary `setState` does not animate. Shared elements via `name`, appearance via CSS (`::view-transition-old(…)`), type of navigation with `addTransitionType("forward")`.
 
-## Server und Client Components
+## Server and Client Components
 
-Nur mit Framework (Next.js, React Router, Waku):
+Only with a framework (Next.js, React Router, Waku):
 
-- Komponenten laufen standardmäßig auf dem Server: `async`, Datenbankzugriff, kein Zustand, keine Events.
-- `"use client"` an den Dateianfang setzt die Grenze: ab dort gehört alles Importierte zum Client. Möglichst weit unten im Baum setzen.
-- Server Components in Client Components als `children` hineinreichen, nicht importieren.
-- Übergebbar sind einfache Werte, Objekte, `Date`, `Map`, Promises und Server Functions. Normale Funktionen nicht.
-- `"use server"` markiert Funktionen, die der Client aufruft. Das sind **öffentliche Endpunkte**: Anmeldung und Eingaben jedes Mal prüfen.
+- Components run on the server by default: `async`, database access, no state, no events.
+- `"use client"` at the top of a file sets the boundary: from there on, everything imported belongs to the client. Place it as far down the tree as possible.
+- Pass Server Components into Client Components as `children`, do not import them.
+- You can pass simple values, objects, `Date`, `Map`, promises and Server Functions. Normal functions cannot be passed.
+- `"use server"` marks functions that the client calls. These are **public endpoints**: check authentication and input every time.
 
-## Kontext
+## Context
 
 ```tsx
 const ThemeContext = createContext<Theme | null>(null);
 
 export function useTheme() {
   const theme = use(ThemeContext);
-  if (!theme) throw new Error("useTheme braucht <ThemeContext>");
+  if (!theme) throw new Error("useTheme requires <ThemeContext>");
   return theme;
 }
 ```
 
-Kontext eignet sich für selten wechselnde Werte wie Theme oder Nutzer. Für häufige Änderungen Zustand oder Zustand-Bibliothek (Zustand, Jotai).
+Context suits values that rarely change, such as theme or user. For frequent changes, use state or a state library (Zustand, Jotai).
 
-## Leistung
+## Performance
 
-1. React Compiler einschalten (`babel-plugin-react-compiler`, in Next.js `reactCompiler: true`). Er merkt sich Ergebnisse selbst. Neue `useMemo` und `useCallback` sind dann fast nie nötig.
-2. Mit dem Profiler der React DevTools messen.
-3. Zustand nach unten verschieben, Inhalt als `children` übergeben.
-4. Lange Listen mit `@tanstack/react-virtual`.
-5. Große Teile mit `lazy(() => import("./Editor"))` nachladen.
+1. Enable React Compiler (`babel-plugin-react-compiler`, in Next.js `reactCompiler: true`). It memoizes results by itself. New `useMemo` and `useCallback` calls are then almost never needed.
+2. Measure with the Profiler in React DevTools.
+3. Move state down, pass content as `children`.
+4. Long lists with `@tanstack/react-virtual`.
+5. Lazy-load large parts with `lazy(() => import("./Editor"))`.
 
 ## TypeScript
 
@@ -202,17 +202,17 @@ function Button({ variant = "primary", className, ...props }: ButtonProps) {
 }
 ```
 
-`children: React.ReactNode`, Events `React.ChangeEvent<HTMLInputElement>`, Ref `useRef<HTMLDivElement>(null)`. Kein `React.FC`.
+`children: React.ReactNode`, events `React.ChangeEvent<HTMLInputElement>`, ref `useRef<HTMLDivElement>(null)`. No `React.FC`.
 
-## Fehler
+## Errors
 
-| Meldung | Ursache |
+| Message | Cause |
 |---|---|
-| Too many re-renders | `onClick={set(1)}` statt `onClick={() => set(1)}`, oder `setState` beim Rendern |
-| Hydration failed | Server und Client zeigen Verschiedenes: Datum, Zufall, `window`, ungültiges HTML wie `<div>` in `<p>` |
-| Objects are not valid as a React child | Objekt statt Text ausgegeben |
-| Rendered more hooks | Hook in Bedingung oder nach `return` |
-| „0“ erscheint | `{items.length && …}`, richtig ist `{items.length > 0 && …}` |
-| alter Wert im Timer | Funktionsform `set((x) => …)` oder `useEffectEvent` |
+| Too many re-renders | `onClick={set(1)}` instead of `onClick={() => set(1)}`, or `setState` while rendering |
+| Hydration failed | server and client show different things: date, randomness, `window`, invalid HTML such as `<div>` in `<p>` |
+| Objects are not valid as a React child | object rendered instead of text |
+| Rendered more hooks | Hook in a condition or after `return` |
+| "0" appears | `{items.length && …}`, correct is `{items.length > 0 && …}` |
+| stale value in a timer | function form `set((x) => …)` or `useEffectEvent` |
 
-Testen: Vitest mit Testing Library, Elemente über Rolle suchen (`getByRole("button", { name: "Speichern" })`).
+Testing: Vitest with Testing Library, find elements by role (`getByRole("button", { name: "Save" })`).

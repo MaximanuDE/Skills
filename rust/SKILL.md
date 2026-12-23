@@ -1,20 +1,20 @@
 ---
 name: rust
-description: Programmieren in Rust, Stand Rust 1.100 und Edition 2024. Laden bei .rs-Dateien, Cargo.toml, Fehlern des Borrow-Checkers, Lifetimes, Traits, Fehlerbehandlung, async mit Tokio, axum, serde, clap, sqlx, Tests oder unsafe. Nicht für das Spiel „Rust“.
+description: Programming in Rust, as of Rust 1.100 and Edition 2024. Load for .rs files, Cargo.toml, borrow checker errors, lifetimes, traits, error handling, async with Tokio, axum, serde, clap, sqlx, tests or unsafe. Not for the game "Rust".
 ---
 
 # Rust
 
-Stand: **Rust 1.100.1**, **Edition 2024**. Doku: https://doc.rust-lang.org, Crates: https://docs.rs
+As of: **Rust 1.100.1**, **Edition 2024**. Docs: https://doc.rust-lang.org, crates: https://docs.rs
 
-Weitere Themen: [references/async-web.md](references/async-web.md) (Tokio, axum, sqlx, reqwest) und [references/fortgeschritten.md](references/fortgeschritten.md) (Lifetimes, Smart Pointer, Makros, unsafe, Leistung).
+More topics: [references/async-web.md](references/async-web.md) (Tokio, axum, sqlx, reqwest) and [references/advanced.md](references/advanced.md) (lifetimes, smart pointers, macros, unsafe, performance).
 
-## Projekt
+## Project
 
 ```bash
-cargo new app            # neues Programm, --lib für Bibliothek
+cargo new app            # new program, --lib for a library
 cargo add serde -F derive
-cargo check              # schnelle Prüfung
+cargo check              # fast check
 cargo clippy --all-targets -- -D warnings
 cargo fmt
 cargo test
@@ -40,14 +40,14 @@ tokio = { version = "1", features = ["full"] }
 unwrap_used = "warn"
 ```
 
-- `Cargo.lock` gehört ins Repository.
-- Mehrere Crates: `[workspace]` mit `members`, gemeinsame Versionen unter `[workspace.dependencies]`, im Mitglied `serde.workspace = true`.
+- `Cargo.lock` belongs in the repository.
+- Multiple crates: `[workspace]` with `members`, shared versions under `[workspace.dependencies]`, `serde.workspace = true` in the member.
 
-## Besitz und Ausleihen
+## Ownership and borrowing
 
-1. Jeder Wert hat genau einen Besitzer. Zuweisen und Übergeben **verschiebt**, außer der Typ ist `Copy`.
-2. Gleichzeitig entweder beliebig viele `&T` oder genau ein `&mut T`.
-3. Eine Referenz darf nicht länger leben als der Wert.
+1. Every value has exactly one owner. Assigning and passing **moves** it, unless the type is `Copy`.
+2. At any one time, either any number of `&T` or exactly one `&mut T`.
+3. A reference must not outlive its value.
 
 ```rust
 fn longest_name(users: &[User]) -> Option<&str> {
@@ -55,27 +55,27 @@ fn longest_name(users: &[User]) -> Option<&str> {
 }
 ```
 
-| Parameter | Wofür |
+| Parameter | Use for |
 |---|---|
-| `&str`, `&[T]`, `&Path` | nur lesen, nimmt auch `&String`, `&Vec<T>`, `&PathBuf` |
-| `&mut T` | ändern |
-| `T` | behalten, z. B. in einem Struct ablegen |
-| `impl Into<String>` | bequemer Konstruktor |
+| `&str`, `&[T]`, `&Path` | reading only, also accepts `&String`, `&Vec<T>`, `&PathBuf` |
+| `&mut T` | modifying |
+| `T` | keeping, e.g. storing in a struct |
+| `impl Into<String>` | convenient constructor |
 
-### Fehler des Borrow-Checkers lösen
+### Fixing borrow checker errors
 
-| Meldung | Ursache | Lösung |
+| Message | Cause | Fix |
 |---|---|---|
-| E0382 use of moved value | Wert ist verschoben | ausleihen (`&x`), Reihenfolge ändern, zuletzt `clone()` |
-| E0499, E0502 | zwei Ausleihen überschneiden sich | Ausleihe früher enden lassen, Wert vorher herauskopieren, Struct aufteilen |
-| E0505 move out while borrowed | noch ausgeliehen | Ausleihe zuerst beenden |
-| E0507 cannot move out of borrow | aus `&mut` verschieben | `Option::take`, `mem::take`, `mem::replace` |
-| E0597 does not live long enough | Referenz überlebt den Wert | Wert weiter außen anlegen oder Besitz zurückgeben |
-| E0716 temporary dropped | Zwischenwert stirbt | mit `let` festhalten |
+| E0382 use of moved value | value has been moved | borrow (`&x`), change the order, `clone()` as a last resort |
+| E0499, E0502 | two borrows overlap | end the borrow earlier, copy the value out first, split the struct |
+| E0505 move out while borrowed | still borrowed | end the borrow first |
+| E0507 cannot move out of borrow | moving out of `&mut` | `Option::take`, `mem::take`, `mem::replace` |
+| E0597 does not live long enough | reference outlives the value | create the value further out or return ownership |
+| E0716 temporary dropped | temporary value is dropped | keep it with `let` |
 
-Structs besitzen ihre Daten am besten selbst (`String` statt `&str`). Lifetimes in Structs nur für kurzlebige Sichten.
+Structs should preferably own their data (`String` instead of `&str`). Use lifetimes in structs only for short-lived views.
 
-## Typen und Muster
+## Types and patterns
 
 ```rust
 #[derive(Debug, Clone, PartialEq)]
@@ -87,10 +87,10 @@ enum Payment {
 
 fn label(payment: &Payment) -> String {
     match payment {
-        Payment::Cash => "bar".into(),
-        Payment::Card { last4 } if last4 == "0000" => "Testkarte".into(),
-        Payment::Card { last4 } => format!("Karte …{last4}"),
-        Payment::Transfer(iban) => format!("Überweisung {iban}"),
+        Payment::Cash => "cash".into(),
+        Payment::Card { last4 } if last4 == "0000" => "Test card".into(),
+        Payment::Card { last4 } => format!("Card …{last4}"),
+        Payment::Transfer(iban) => format!("Transfer {iban}"),
     }
 }
 
@@ -103,20 +103,20 @@ if let Some(user) = find(id) && user.active {
 }
 ```
 
-- Ungültige Zustände unmöglich machen: Enum statt mehrerer `bool` und `Option`, eigener Typ (`struct UserId(u64);`) statt nackter Zahl.
-- Bei eigenen Enums auf `_ =>` verzichten, dann meldet der Compiler neue Varianten.
-- Let-Chains (`if let … && …`) gibt es nur in Edition 2024.
+- Make invalid states impossible: an enum instead of several `bool`s and `Option`s, a dedicated type (`struct UserId(u64);`) instead of a bare number.
+- Avoid `_ =>` with your own enums, then the compiler reports new variants.
+- Let chains (`if let … && …`) exist only in Edition 2024.
 
-## Fehlerbehandlung
+## Error handling
 
 ```rust
 use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum ConfigError {
-    #[error("Datei {path} nicht lesbar")]
+    #[error("cannot read file {path}")]
     Read { path: String, #[source] source: std::io::Error },
-    #[error("ungültiges JSON")]
+    #[error("invalid JSON")]
     Parse(#[from] serde_json::Error),
 }
 
@@ -127,11 +127,11 @@ pub fn load(path: &str) -> Result<Config, ConfigError> {
 }
 ```
 
-- **Bibliothek:** eigene Fehlertypen mit `thiserror`. **Programm:** `anyhow::Result` mit `.context("…")`.
-- `unwrap()` nur in Tests und Prototypen. `expect("Grund, warum das nicht passieren kann")` bei Programmierfehlern.
-- `Option` zu `Result`: `.ok_or(…)`, `.ok_or_else(|| …)`.
+- **Library:** custom error types with `thiserror`. **Program:** `anyhow::Result` with `.context("…")`.
+- `unwrap()` only in tests and prototypes. `expect("reason why this cannot happen")` for programming errors.
+- `Option` to `Result`: `.ok_or(…)`, `.ok_or_else(|| …)`.
 
-## Traits und Generics
+## Traits and generics
 
 ```rust
 pub trait Storage {
@@ -149,11 +149,11 @@ fn print_all(items: impl IntoIterator<Item = impl std::fmt::Display>) {
 }
 ```
 
-- `impl Trait` und Generics werden je Typ übersetzt (schnell). `Box<dyn Trait>` braucht man für gemischte Typen in einer Liste oder austauschbare Teile zur Laufzeit.
-- Fremder Trait für fremden Typ geht nicht (Orphan Rule): eigenen Typ darum legen.
-- `From` umsetzen, `Into` kommt geschenkt. Übliche Ableitungen: `Debug, Clone, PartialEq, Eq, Hash, Default`.
+- `impl Trait` and generics are compiled per type (fast). `Box<dyn Trait>` is needed for mixed types in a list or parts that are swappable at runtime.
+- Implementing a foreign trait for a foreign type is not possible (orphan rule): wrap it in your own type.
+- Implement `From`, and you get `Into` for free. Common derives: `Debug, Clone, PartialEq, Eq, Hash, Default`.
 
-## Iteratoren und Sammlungen
+## Iterators and collections
 
 ```rust
 let total: u32 = orders.iter().filter(|o| o.paid).map(|o| o.amount).sum();
@@ -166,27 +166,27 @@ for word in text.split_whitespace() {
 }
 ```
 
-- `iter()` leiht aus, `iter_mut()` leiht änderbar, `into_iter()` verbraucht.
-- Iteratoren tun nichts, bis `collect`, `sum`, `for` oder Ähnliches sie verbraucht.
-- Beim Durchlaufen löschen: `vec.retain(|x| …)`.
-- `HashMap` ist ungeordnet, `BTreeMap` sortiert.
+- `iter()` borrows, `iter_mut()` borrows mutably, `into_iter()` consumes.
+- Iterators do nothing until `collect`, `sum`, `for` or similar consumes them.
+- Removing while iterating: `vec.retain(|x| …)`.
+- `HashMap` is unordered, `BTreeMap` is sorted.
 
-Text: `String` ist UTF-8. `s[0]` gibt es nicht, `s.len()` zählt Bytes. Zeichen über `s.chars()`.
+Text: `String` is UTF-8. `s[0]` does not exist, `s.len()` counts bytes. Access characters via `s.chars()`.
 
-Zahlen: Überlauf bricht im Debug-Build ab und rechnet im Release-Build im Kreis weiter. `checked_add`, `saturating_sub` oder `wrapping_mul` sagen, was gemeint ist. Umwandeln mit `u32::try_from(x)?` statt `as`, das still abschneidet.
+Numbers: overflow panics in debug builds and wraps around in release builds. `checked_add`, `saturating_sub` or `wrapping_mul` state what is meant. Convert with `u32::try_from(x)?` instead of `as`, which silently truncates.
 
-## Module
+## Modules
 
 ```
 src/
-├── main.rs       nur Start
+├── main.rs       startup only
 ├── lib.rs        pub mod config; pub mod user;
 ├── config.rs
 ├── user.rs       mod store;
 └── user/store.rs
 ```
 
-Alles ist privat, bis `pub` davorsteht. `pub(crate)` gilt nur im eigenen Crate. Logik in `lib.rs`, damit Tests sie erreichen.
+Everything is private until preceded by `pub`. `pub(crate)` applies only within your own crate. Put logic in `lib.rs` so tests can reach it.
 
 ## Tests
 
@@ -208,9 +208,9 @@ mod tests {
 }
 ```
 
-Tests der öffentlichen Schnittstelle liegen in `tests/*.rs`. Codebeispiele in `///`-Kommentaren laufen als Test mit. Asynchron: `#[tokio::test]`.
+Tests of the public interface live in `tests/*.rs`. Code examples in `///` comments also run as tests. Async: `#[tokio::test]`.
 
-## Kommandozeile
+## Command line
 
 ```rust
 use clap::{Parser, Subcommand};
@@ -218,7 +218,7 @@ use clap::{Parser, Subcommand};
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
-    /// Mehr Ausgaben
+    /// More output
     #[arg(short, long)]
     verbose: bool,
     #[command(subcommand)]
@@ -241,10 +241,10 @@ fn main() -> anyhow::Result<()> {
 }
 ```
 
-## Neuerungen, die Beispiele im Netz oft nicht kennen
+## New features that online examples often miss
 
-- **Edition 2024:** `gen` ist reserviert, `unsafe extern "C" { … }`, `#[unsafe(no_mangle)]`, `static mut`-Referenzen sind verboten, `impl Trait` als Rückgabe fängt alle Lifetimes ein (einschränken mit `+ use<'a, T>`). Umstellen mit `cargo fix --edition`.
-- `async fn` in Traits geht ohne Zusatz-Crate. Für `dyn Trait` braucht es weiterhin `async-trait` oder `Box::pin`.
-- `std::sync::LazyLock` und `OnceLock` ersetzen `lazy_static` und `once_cell`.
-- Async-Closures: `async || { … }`.
-- Der Typ `!` (kehrt nie zurück) ist seit 1.100 allgemein nutzbar.
+- **Edition 2024:** `gen` is reserved, `unsafe extern "C" { … }`, `#[unsafe(no_mangle)]`, `static mut` references are forbidden, `impl Trait` as a return type captures all lifetimes (restrict with `+ use<'a, T>`). Migrate with `cargo fix --edition`.
+- `async fn` in traits works without an extra crate. `dyn Trait` still needs `async-trait` or `Box::pin`.
+- `std::sync::LazyLock` and `OnceLock` replace `lazy_static` and `once_cell`.
+- Async closures: `async || { … }`.
+- The type `!` (never returns) has been generally usable since 1.100.

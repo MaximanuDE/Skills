@@ -1,53 +1,53 @@
 ---
 name: astro
-description: Astro 7 für schnelle Inhaltsseiten, Blogs, Dokumentationen und Shops. Laden bei .astro-Dateien, astro.config, Content Collections, Inseln mit client:-Direktiven, server:defer, Actions, astro:env, Sessions, View Transitions mit ClientRouter, Markdown und MDX oder beim Upgrade von Astro 4, 5 oder 6.
+description: Astro 7 for fast content sites, blogs, documentation and shops. Load for .astro files, astro.config, content collections, islands with client:* directives, server:defer, Actions, astro:env, sessions, view transitions with ClientRouter, Markdown and MDX, or when upgrading from Astro 4, 5 or 6.
 ---
 
 # Astro
 
-Stand: **Astro 7.5.3**, Vite 8, Node ab 22.23.4 (nur gerade Versionen). Doku: https://docs.astro.build
+As of: **Astro 7.5.3**, Vite 8, Node 22.23.4 or later (even-numbered versions only). Docs: https://docs.astro.build
 
-Astro liefert HTML ohne JavaScript aus. Interaktive Teile werden einzeln als „Inseln“ dazugeschaltet.
+Astro ships HTML without JavaScript. Interactive parts are added individually as "islands".
 
-## Was sich geändert hat
+## What has changed
 
-| Alt | Jetzt |
+| Old | Now |
 |---|---|
-| `src/content/config.ts` mit `type: "content"` | `src/content.config.ts` mit `loader` |
-| `post.slug`, `post.render()` | `post.id`, `render(post)` aus `astro:content` |
-| `z` aus `astro:content` | `z` aus `astro/zod` (Zod 4) |
-| `Astro.glob()` | `import.meta.glob()` oder Collection |
+| `src/content/config.ts` with `type: "content"` | `src/content.config.ts` with `loader` |
+| `post.slug`, `post.render()` | `post.id`, `render(post)` from `astro:content` |
+| `z` from `astro:content` | `z` from `astro/zod` (Zod 4) |
+| `Astro.glob()` | `import.meta.glob()` or a collection |
 | `<ViewTransitions />` | `<ClientRouter />` |
-| `output: "hybrid"` | entfernt, `static` ist Standard, einzelne Seiten mit `prerender = false` |
+| `output: "hybrid"` | removed, `static` is the default, individual pages with `prerender = false` |
 | `@astrojs/tailwind` | `@tailwindcss/vite` |
-| `@astrojs/db` | entfernt, z. B. Drizzle benutzen |
-| remark- und rehype-Plugins direkt | über `unified()` aus `@astrojs/markdown-remark` |
+| `@astrojs/db` | removed, use e.g. Drizzle |
+| remark and rehype plugins directly | via `unified()` from `@astrojs/markdown-remark` |
 
-**Neu in 7:** Der Compiler ist in Rust geschrieben und streng. Nicht geschlossene Tags sind Fehler, falsches HTML wird nicht mehr repariert. Leerraum zwischen Elementen verschwindet wie in JSX: wo ein Leerzeichen nötig ist, `{" "}` schreiben. Markdown verarbeitet jetzt Sätteri. `src/fetch.ts` ist ein reservierter Dateiname.
+**New in 7:** The compiler is written in Rust and strict. Unclosed tags are errors, and invalid HTML is no longer repaired. Whitespace between elements disappears as in JSX: where a space is needed, write `{" "}`. Markdown is now processed by Sätteri. `src/fetch.ts` is a reserved file name.
 
 Upgrade: `npx @astrojs/upgrade`.
 
-## Aufbau
+## Structure
 
 ```
 src/
-├── pages/            Dateiname = Adresse, auch .md und API-Endpunkte .ts
+├── pages/            file name = URL, also .md and API endpoints .ts
 ├── layouts/
 ├── components/
 ├── content.config.ts
 ├── actions/index.ts
 ├── middleware.ts
-└── assets/           Bilder, die optimiert werden
-public/               unverändert ausgeliefert
+└── assets/           images that get optimized
+public/               served unchanged
 ```
 
 ```bash
 npm create astro@latest
-npx astro add react       # Integration samt Konfiguration
-npx astro check           # Typen in .astro prüfen
+npx astro add react       # integration including configuration
+npx astro check           # check types in .astro files
 ```
 
-## Komponente
+## Component
 
 ```astro
 ---
@@ -73,13 +73,13 @@ const { title, tags = [] } = Astro.props;
 </style>
 ```
 
-- Der Teil zwischen `---` läuft auf dem Server oder beim Bauen, nie im Browser. `await` geht dort direkt.
-- `<style>` gilt nur für diese Komponente. Global mit `<style is:global>`, Werte übergeben mit `<style define:vars={{ color }}>`.
-- `class` statt `className`, kein `key`, kein `onClick`.
-- `<script>` läuft im Browser, wird gebündelt und einmal je Seite geladen. Daten über `data-`Attribute hineinreichen.
-- HTML aus Text: `<Fragment set:html={html} />`, nur mit vertrauenswürdigem Inhalt.
+- The part between the `---` fences runs on the server or at build time, never in the browser. `await` works there directly.
+- `<style>` applies only to this component. Use `<style is:global>` for global styles, pass values with `<style define:vars={{ color }}>`.
+- `class` instead of `className`, no `key`, no `onClick`.
+- `<script>` runs in the browser, is bundled and loaded once per page. Pass data in via `data-` attributes.
+- HTML from a string: `<Fragment set:html={html} />`, only with trusted content.
 
-## Inseln
+## Islands
 
 ```astro
 <Counter client:load />
@@ -89,18 +89,18 @@ const { title, tags = [] } = Astro.props;
 <Chart client:only="react" />
 ```
 
-| Direktive | Wann JavaScript lädt |
+| Directive | When JavaScript loads |
 |---|---|
-| keine | nie, nur HTML |
-| `client:load` | sofort |
-| `client:idle` | wenn der Browser Zeit hat |
-| `client:visible` | beim Hineinscrollen |
-| `client:media` | wenn die Bedingung passt |
-| `client:only` | sofort, ohne HTML vom Server |
+| none | never, HTML only |
+| `client:load` | immediately |
+| `client:idle` | when the browser is idle |
+| `client:visible` | when scrolled into view |
+| `client:media` | when the condition matches |
+| `client:only` | immediately, without HTML from the server |
 
-Mit `client:visible` oder `client:idle` anfangen. Props müssen serialisierbar sein. Zustand zwischen Inseln teilen: `nanostores`.
+Start with `client:visible` or `client:idle`. Props must be serializable. To share state between islands: `nanostores`.
 
-**Server-Inseln** laden persönliche Teile nach, während die Seite selbst zwischengespeichert bleibt:
+**Server islands** load personalized parts later while the page itself stays cached:
 
 ```astro
 <Avatar server:defer>
@@ -108,7 +108,7 @@ Mit `client:visible` oder `client:idle` anfangen. Props müssen serialisierbar s
 </Avatar>
 ```
 
-Dafür ist ein Adapter nötig.
+This requires an adapter.
 
 ## Content Collections
 
@@ -155,21 +155,21 @@ const author = await getEntry(post.data.author);
 ---
 <Layout title={post.data.title}>
   <h1>{post.data.title}</h1>
-  <p>von {author.data.name}</p>
+  <p>by {author.data.name}</p>
   <Content />
 </Layout>
 ```
 
-- `getCollection` sortiert nicht. Selbst sortieren: `posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())`.
-- Nach Schemaänderungen `npx astro sync`, damit die Typen stimmen.
-- Eigene Quelle: Loader als Funktion, die eine Liste mit `id` zurückgibt.
-- **Live Collections** fragen bei jeder Anfrage ab statt beim Bauen: `src/live.config.ts`, `defineLiveCollection`, Loader mit `loadCollection` und `loadEntry`, Zugriff mit `getLiveCollection` und `getLiveEntry`. Beide liefern auch `error`.
+- `getCollection` does not sort. Sort yourself: `posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())`.
+- After schema changes run `npx astro sync` so the types are correct.
+- Custom source: a loader as a function that returns a list with `id`.
+- **Live collections** query on every request instead of at build time: `src/live.config.ts`, `defineLiveCollection`, a loader with `loadCollection` and `loadEntry`, access with `getLiveCollection` and `getLiveEntry`. Both also return `error`.
 
-## Vorab oder bei Anfrage
+## Prerendered or on demand
 
-Standard ist statisch. Für eine Seite auf Anfrage: Adapter einrichten (`npx astro add node`, `vercel`, `netlify`, `cloudflare`) und in die Seite `export const prerender = false;`. Mit `output: "server"` ist es umgekehrt.
+The default is static. For an on-demand page: set up an adapter (`npx astro add node`, `vercel`, `netlify`, `cloudflare`) and put `export const prerender = false;` in the page. With `output: "server"` it is the other way around.
 
-Erst dann gibt es `Astro.request`, `Astro.cookies`, `Astro.session` und `Astro.redirect()` zur Laufzeit.
+Only then are `Astro.request`, `Astro.cookies`, `Astro.session` and `Astro.redirect()` available at runtime.
 
 ```ts
 // src/pages/api/hello.ts
@@ -182,7 +182,7 @@ export const POST: APIRoute = async ({ request }) => {
 };
 ```
 
-### Zwischenspeicher für Antworten
+### Response caching
 
 ```js
 // astro.config.mjs
@@ -196,7 +196,7 @@ export default defineConfig({
 });
 ```
 
-In der Seite: `Astro.cache.set({ maxAge: 300, swr: 60, tags: ["blog"] })`. Netlify, Vercel und Cloudflare bringen eigene Anbieter mit, z. B. `@astrojs/netlify/cache`.
+In the page: `Astro.cache.set({ maxAge: 300, swr: 60, tags: ["blog"] })`. Netlify, Vercel and Cloudflare come with their own providers, e.g. `@astrojs/netlify/cache`.
 
 ## Actions
 
@@ -210,7 +210,7 @@ export const server = {
     accept: "form",
     input: z.object({ email: z.email() }),
     handler: async ({ email }) => {
-      if (await exists(email)) throw new ActionError({ code: "CONFLICT", message: "Schon angemeldet" });
+      if (await exists(email)) throw new ActionError({ code: "CONFLICT", message: "Already subscribed" });
       return { email };
     },
   }),
@@ -225,15 +225,15 @@ const result = Astro.getActionResult(actions.subscribe);
 ---
 <form method="POST" action={actions.subscribe}>
   <input type="email" name="email" required />
-  <button>Anmelden</button>
+  <button>Subscribe</button>
 </form>
-{result && !result.error && <p>Danke!</p>}
+{result && !result.error && <p>Thank you!</p>}
 {result?.error && <p role="alert">{result.error.message}</p>}
 ```
 
-Im Browser: `const { data, error } = await actions.subscribe(formData)`. Actions sind öffentliche Endpunkte: Anmeldung in jedem Handler prüfen, der zweite Parameter `context` enthält `locals`, `cookies` und `session`.
+In the browser: `const { data, error } = await actions.subscribe(formData)`. Actions are public endpoints: check authentication in every handler, the second parameter `context` contains `locals`, `cookies` and `session`.
 
-## Umgebungsvariablen
+## Environment variables
 
 ```js
 // astro.config.mjs
@@ -249,9 +249,9 @@ export default defineConfig({
 });
 ```
 
-`import { API_KEY } from "astro:env/server"`, `import { SITE_NAME } from "astro:env/client"`. Beides ist typisiert und wird beim Start geprüft.
+`import { API_KEY } from "astro:env/server"`, `import { SITE_NAME } from "astro:env/client"`. Both are typed and validated at startup.
 
-## Bilder und Schriften
+## Images and fonts
 
 ```astro
 ---
@@ -259,25 +259,25 @@ import { Image, Font } from "astro:assets";
 import hero from "../assets/hero.jpg";
 ---
 <Font cssVariable="--font-inter" preload />
-<Image src={hero} alt="Blick auf den See" layout="constrained" priority />
+<Image src={hero} alt="View of the lake" layout="constrained" priority />
 ```
 
-- Bilder aus `src/` werden optimiert, aus `public/` nicht. Fremde Adressen in `image.domains` oder `image.remotePatterns` erlauben.
-- Schriften in der Konfiguration: `fonts: [{ provider: fontProviders.google(), name: "Inter", cssVariable: "--font-inter" }]`.
+- Images from `src/` are optimized, those from `public/` are not. Allow external URLs in `image.domains` or `image.remotePatterns`.
+- Fonts in the configuration: `fonts: [{ provider: fontProviders.google(), name: "Inter", cssVariable: "--font-inter" }]`.
 
-## Übergänge, Middleware, Sessions
+## Transitions, middleware, sessions
 
-- `<ClientRouter />` aus `astro:transitions` in den `<head>`. Elemente verbinden mit `transition:name`, behalten mit `transition:persist`. Skripte, die nach jedem Wechsel laufen sollen: auf `astro:page-load` hören.
-- Reichen Übergänge ohne Zustand, genügt CSS: `@view-transition { navigation: auto; }`.
-- Middleware: `export const onRequest = defineMiddleware(async (context, next) => { context.locals.user = …; return next(); })`. Typ in `src/env.d.ts` unter `App.Locals`.
+- Put `<ClientRouter />` from `astro:transitions` in the `<head>`. Link elements with `transition:name`, keep them with `transition:persist`. For scripts that should run after every navigation: listen for `astro:page-load`.
+- If transitions without state are enough, CSS will do: `@view-transition { navigation: auto; }`.
+- Middleware: `export const onRequest = defineMiddleware(async (context, next) => { context.locals.user = …; return next(); })`. Type in `src/env.d.ts` under `App.Locals`.
 - Session: `await Astro.session?.get("cart")`, `Astro.session?.set("cart", cart)`.
 
-## Fehler
+## Errors
 
-| Problem | Ursache |
+| Problem | Cause |
 |---|---|
-| Knopf reagiert nicht | `client:`-Direktive fehlt |
-| `document is not defined` | Browser-Code im Kopfteil, gehört in `<script>` oder `client:only` |
-| Wörter kleben zusammen | `{" "}` einfügen |
-| `getStaticPaths` required | dynamische Route ist statisch: Funktion ergänzen oder `prerender = false` |
-| Skript läuft nach Seitenwechsel nicht | Event `astro:page-load` benutzen |
+| Button does not respond | `client:` directive is missing |
+| `document is not defined` | browser code in the frontmatter, belongs in `<script>` or `client:only` |
+| Words run together | insert `{" "}` |
+| `getStaticPaths` required | dynamic route is static: add the function or `prerender = false` |
+| Script does not run after navigation | use the `astro:page-load` event |

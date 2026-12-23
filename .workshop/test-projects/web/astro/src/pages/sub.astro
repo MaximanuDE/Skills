@@ -1,0 +1,11 @@
+---
+import { actions } from "astro:actions";
+export const prerender = false;
+const result = Astro.getActionResult(actions.subscribe);
+---
+<form method="POST" action={actions.subscribe}>
+  <input type="email" name="email" required />
+  <button>Subscribe</button>
+</form>
+{result && !result.error && <p>Thank you!</p>}
+{result?.error && <p role="alert">{result.error.message}</p>}

@@ -1,17 +1,17 @@
 ---
 name: typescript
-description: TypeScript 7 schreiben und einrichten. Laden bei .ts- und .tsx-Dateien, tsconfig.json, Typfehlern (TS2322, TS2345, TS7016 usw.), Generics, Utility Types, Zod-Schemas, dem Umstieg von TypeScript 5 oder 6 auf 7, der nativen Go-Version (tsgo) oder typescript-eslint.
+description: Write and configure TypeScript 7. Load for .ts and .tsx files, tsconfig.json, type errors (TS2322, TS2345, TS7016 etc.), generics, utility types, Zod schemas, migrating from TypeScript 5 or 6 to 7, the native Go version (tsgo) or typescript-eslint.
 ---
 
 # TypeScript
 
-Stand: **TypeScript 7.1.2**. Doku: https://www.typescriptlang.org/docs/
+As of: **TypeScript 7.1.2**. Docs: https://www.typescriptlang.org/docs/
 
-## TypeScript 7 in Kürze
+## TypeScript 7 in brief
 
-- Seit Juli 2026 ist der Compiler in Go neu geschrieben und etwa zehnmal so schnell. Sprache und Fehlermeldungen entsprechen 6.0.
-- `tsc` arbeitet parallel: `--checkers 8` (Standard 4), `--builders` für Projektverweise, `--singleThreaded` zum Vergleichen.
-- Werkzeuge, die die alte **Compiler-API** brauchen (z. B. typescript-eslint), laufen noch nicht auf 7. Dann beide installieren:
+- Since July 2026 the compiler has been rewritten in Go and is about ten times as fast. Language and error messages match 6.0.
+- `tsc` works in parallel: `--checkers 8` (default 4), `--builders` for project references, `--singleThreaded` for comparison.
+- Tools that need the old **compiler API** (e.g. typescript-eslint) do not run on 7 yet. In that case install both:
 
 ```json
 {
@@ -22,13 +22,13 @@ Stand: **TypeScript 7.1.2**. Doku: https://www.typescriptlang.org/docs/
 }
 ```
 
-`tsc` prüft dann mit 7, `tsc6` ist die alte Fassung.
+`tsc` then checks with 7, `tsc6` is the old version.
 
 ## tsconfig
 
-Viele Einträge sind seit 6.0 Standard und können weg: `strict: true`, `module: esnext`, `target` = aktuelles ECMAScript.
+Many entries have been defaults since 6.0 and can go: `strict: true`, `module: esnext`, `target` = current ECMAScript.
 
-**App mit Bundler (Vite, Next, Astro):**
+**App with a bundler (Vite, Next, Astro):**
 
 ```json
 {
@@ -47,7 +47,7 @@ Viele Einträge sind seit 6.0 Standard und können weg: `strict: true`, `module:
 }
 ```
 
-**Node.js, das TypeScript direkt ausführt:**
+**Node.js running TypeScript directly:**
 
 ```json
 {
@@ -64,24 +64,24 @@ Viele Einträge sind seit 6.0 Standard und können weg: `strict: true`, `module:
 }
 ```
 
-**Bibliothek:** `module: nodenext`, `declaration: true`, `rootDir: "./src"`, `outDir: "./dist"`.
+**Library:** `module: nodenext`, `declaration: true`, `rootDir: "./src"`, `outDir: "./dist"`.
 
-### Stolpersteine seit 6 und 7
+### Pitfalls since 6 and 7
 
-| Fehlt oder bricht | Lösung |
+| Missing or broken | Fix |
 |---|---|
-| `process`, `Buffer`, `describe` unbekannt | `types` ist jetzt `[]`: `"types": ["node", "vitest/globals"]` eintragen |
-| Ausgabe landet in `dist/src/` | `rootDir` ist jetzt `.`: `"rootDir": "./src"` setzen |
-| `baseUrl` ist ein Fehler | entfernen, Pfad in `paths` ausschreiben: `"./src/*"` |
-| `moduleResolution: node` ist ein Fehler | `bundler` oder `nodenext` |
-| `target: es5`, `module: amd/umd/system` sind Fehler | anheben, sonst Bundler umwandeln lassen |
-| `esModuleInterop: false` ist ein Fehler | Zeile löschen |
+| `process`, `Buffer`, `describe` unknown | `types` is now `[]`: add `"types": ["node", "vitest/globals"]` |
+| Output ends up in `dist/src/` | `rootDir` is now `.`: set `"rootDir": "./src"` |
+| `baseUrl` is an error | remove it, write out the path in `paths`: `"./src/*"` |
+| `moduleResolution: node` is an error | `bundler` or `nodenext` |
+| `target: es5`, `module: amd/umd/system` are errors | raise them, otherwise let a bundler convert |
+| `esModuleInterop: false` is an error | delete the line |
 | `import x from "./a.json" assert {…}` | `with { type: "json" }` |
 | `module Foo {}` | `namespace Foo {}` |
-| `import "./style.css"` meldet Fehler | Typen fehlen: `vite/client` eintragen oder `declare module "*.css"` |
-| `tsc datei.ts` mit vorhandener tsconfig | `--ignoreConfig` ergänzen |
+| `import "./style.css"` reports an error | types are missing: add `vite/client` or `declare module "*.css"` |
+| `tsc file.ts` with an existing tsconfig | add `--ignoreConfig` |
 
-## Typen, die sich lohnen
+## Types worth using
 
 ```ts
 type State =
@@ -91,10 +91,10 @@ type State =
 
 function view(state: State): string {
   switch (state.status) {
-    case "loading": return "Lädt …";
+    case "loading": return "Loading …";
     case "error": return state.message;
-    case "success": return `${state.data.length} Einträge`;
-    default: return state satisfies never; // meldet fehlende Fälle
+    case "success": return `${state.data.length} entries`;
+    default: return state satisfies never; // reports missing cases
   }
 }
 
@@ -105,14 +105,14 @@ const routes = {
 type RouteName = keyof typeof routes;
 ```
 
-- Unterscheidbare Unions statt vieler freiwilliger Felder.
-- `satisfies` prüft, ohne den genauen Typ zu verlieren. `as` prüft fast nichts und verschiebt den Fehler nur.
-- `unknown` statt `any`, dann eingrenzen. In `catch` ist der Fehler `unknown`: `if (error instanceof Error)`.
-- Statt `enum`: `const Role = { Admin: "admin", User: "user" } as const; type Role = (typeof Role)[keyof typeof Role];`
-- `type` und `interface` sind fast gleich. Im Projekt bei einem bleiben, `interface` für erweiterbare Verträge.
-- Rückgabetyp bei exportierten Funktionen hinschreiben, sonst reicht die Ableitung.
+- Discriminated unions instead of many optional fields.
+- `satisfies` checks without losing the exact type. `as` checks almost nothing and only postpones the error.
+- `unknown` instead of `any`, then narrow. In `catch` the error is `unknown`: `if (error instanceof Error)`.
+- Instead of `enum`: `const Role = { Admin: "admin", User: "user" } as const; type Role = (typeof Role)[keyof typeof Role];`
+- `type` and `interface` are almost the same. Stick to one within a project, `interface` for extensible contracts.
+- Write out the return type of exported functions, otherwise inference is enough.
 
-## Eingrenzen
+## Narrowing
 
 ```ts
 function isUser(value: unknown): value is User {
@@ -120,7 +120,7 @@ function isUser(value: unknown): value is User {
 }
 
 function assertDefined<T>(value: T, name: string): asserts value is NonNullable<T> {
-  if (value == null) throw new Error(`${name} fehlt`);
+  if (value == null) throw new Error(`${name} is missing`);
 }
 
 const names = users.map((u) => u.nickname).filter((n) => n !== undefined); // string[]
@@ -138,7 +138,7 @@ function createStore<const T extends readonly string[]>(keys: T, initial: NoInfe
 }
 ```
 
-Ein Typparameter, der nur einmal vorkommt, ist überflüssig. Nützliche Hilfstypen: `Partial`, `Required`, `Pick`, `Omit`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, `Awaited`.
+A type parameter that appears only once is unnecessary. Useful utility types: `Partial`, `Required`, `Pick`, `Omit`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, `Awaited`.
 
 ```ts
 type Editable<T> = { -readonly [K in keyof T]: T[K] };
@@ -146,9 +146,9 @@ type Handlers<T> = { [K in keyof T & string as `on${Capitalize<K>}`]: (value: T[
 type ElementOf<T> = T extends readonly (infer E)[] ? E : never;
 ```
 
-## Daten von außen
+## External data
 
-Typen existieren zur Laufzeit nicht. Alles aus Netz, Formularen, `JSON.parse` und Umgebungsvariablen prüfen, mit **Zod 4**:
+Types do not exist at runtime. Validate everything from the network, forms, `JSON.parse` and environment variables, using **Zod 4**:
 
 ```ts
 import * as z from "zod";
@@ -169,22 +169,22 @@ if (!result.success) {
 }
 ```
 
-Neu gegenüber Zod 3: `z.email()`, `z.uuid()`, `z.url()` statt `z.string().email()`, `z.strictObject()` statt `.strict()`, `{ error: "…" }` statt `{ message: "…" }`, `z.treeifyError()` statt `.format()`.
+New compared to Zod 3: `z.email()`, `z.uuid()`, `z.url()` instead of `z.string().email()`, `z.strictObject()` instead of `.strict()`, `{ error: "…" }` instead of `{ message: "…" }`, `z.treeifyError()` instead of `.format()`.
 
-## Häufige Fehler
+## Common errors
 
-| Code | Bedeutung | Vorgehen |
+| Code | Meaning | What to do |
 |---|---|---|
-| TS2322, TS2345 | Typ passt nicht | letzte Zeile der Meldung lesen, dort steht der eigentliche Unterschied |
-| TS2532, TS18048 | vielleicht `undefined` | prüfen oder `?.`, nicht mit `!` unterdrücken |
-| TS2339 | Eigenschaft gibt es nicht | Union zuerst eingrenzen |
-| TS7053 | Index mit beliebigem Text | `Record<string, X>` oder `keyof typeof obj` |
-| TS7016, TS2307 | keine Typen oder Modul fehlt | `npm i -D @types/x`, Endung und `moduleResolution` prüfen |
-| TS1484 | Typ ohne `type` importiert | `import type { X }` oder `import { type X }` |
-| TS2589 | Typ zu tief verschachtelt | Rekursion verringern, Zwischentyp benennen |
+| TS2322, TS2345 | type does not match | read the last line of the message, it states the actual difference |
+| TS2532, TS18048 | possibly `undefined` | check or use `?.`, do not suppress with `!` |
+| TS2339 | property does not exist | narrow the union first |
+| TS7053 | indexing with an arbitrary string | `Record<string, X>` or `keyof typeof obj` |
+| TS7016, TS2307 | no types or module missing | `npm i -D @types/x`, check the extension and `moduleResolution` |
+| TS1484 | type imported without `type` | `import type { X }` or `import { type X }` |
+| TS2589 | type nested too deeply | reduce recursion, name an intermediate type |
 
-`@ts-expect-error` mit Begründung statt `@ts-ignore`: es meldet sich, wenn der Fehler weg ist.
+`@ts-expect-error` with a reason instead of `@ts-ignore`: it reports when the error is gone.
 
-## Neu in der Standardbibliothek
+## New in the standard library
 
-`Temporal`, `Map.getOrInsert` und `getOrInsertComputed` (mit `lib: esnext`), Iterator-Helfer, `RegExp.escape`, `Promise.try`. `dom` enthält jetzt `dom.iterable`. Eigene Kurzpfade in `package.json`: `"imports": {"#/*": "./src/*"}`.
+`Temporal`, `Map.getOrInsert` and `getOrInsertComputed` (with `lib: esnext`), iterator helpers, `RegExp.escape`, `Promise.try`. `dom` now includes `dom.iterable`. Custom path shortcuts in `package.json`: `"imports": {"#/*": "./src/*"}`.

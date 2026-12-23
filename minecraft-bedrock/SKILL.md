@@ -1,15 +1,15 @@
 ---
 name: minecraft-bedrock
-description: Add-ons für die Minecraft Bedrock Edition entwickeln, Stand 1.26.70 und Script API 2.12. Laden bei Behavior Pack, Resource Pack, manifest.json mit format_version, @minecraft/server, @minecraft/server-ui, eigenen Items, Blöcken und Entities als JSON, Custom Components, Molang oder .mcaddon.
+description: Develop add-ons for Minecraft Bedrock Edition, current as of 1.26.70 and Script API 2.12. Load when working with behavior packs, resource packs, manifest.json with format_version, @minecraft/server, @minecraft/server-ui, custom items, blocks and entities as JSON, custom components, Molang or .mcaddon.
 ---
 
-# Bedrock-Add-ons
+# Bedrock add-ons
 
-Stand: **Bedrock 1.26.70**, `@minecraft/server` **2.12.0**, `@minecraft/server-ui` **2.4.0**. Doku: https://learn.microsoft.com/minecraft/creator/
+As of: **Bedrock 1.26.70**, `@minecraft/server` **2.12.0**, `@minecraft/server-ui` **2.4.0**. Docs: https://learn.microsoft.com/minecraft/creator/
 
-Bedrock ist nicht Java: Datapack-Formate, Java-Befehle und Bukkit gelten hier nicht. Die Script API 2.x ist stabil und braucht **keinen** experimentellen Schalter; nur Versionen mit `-beta` verlangen „Beta APIs“.
+Bedrock is not Java: data pack formats, Java commands and Bukkit do not apply here. Script API 2.x is stable and needs **no** experimental toggle; only versions with `-beta` require "Beta APIs".
 
-## Aufbau
+## Structure
 
 ```
 behavior_pack/                resource_pack/
@@ -22,10 +22,10 @@ behavior_pack/                resource_pack/
 ├── recipes/*.json            ├── models/entity/*.geo.json
 ├── loot_tables/              ├── animations/
 ├── spawn_rules/              ├── render_controllers/
-└── functions/*.mcfunction    └── texts/de_DE.lang
+└── functions/*.mcfunction    └── texts/en_US.lang
 ```
 
-Zum Entwickeln in `com.mojang/development_behavior_packs` und `development_resource_packs` legen. Beide Ordner zusammen gezippt mit der Endung `.mcaddon` ergeben die Datei zum Weitergeben.
+For development, place them in `com.mojang/development_behavior_packs` and `development_resource_packs`. Both folders zipped together with the extension `.mcaddon` make the file for distribution.
 
 `behavior_pack/manifest.json`:
 
@@ -33,8 +33,8 @@ Zum Entwickeln in `com.mojang/development_behavior_packs` und `development_resou
 {
   "format_version": 2,
   "header": {
-    "name": "Mein Add-on",
-    "description": "Beispiel",
+    "name": "My add-on",
+    "description": "Example",
     "uuid": "00000000-0000-4000-8000-000000000001",
     "version": [1, 0, 0],
     "min_engine_version": [1, 26, 70]
@@ -51,7 +51,7 @@ Zum Entwickeln in `com.mojang/development_behavior_packs` und `development_resou
 }
 ```
 
-Jede UUID neu erzeugen, keine doppelt verwenden. Die letzte Abhängigkeit verweist auf die Header-UUID des Resource Packs, dessen Modul den Typ `resources` hat.
+Generate every UUID anew and never use one twice. The last dependency refers to the header UUID of the resource pack, whose module has the type `resources`.
 
 ## TypeScript
 
@@ -59,11 +59,11 @@ Jede UUID neu erzeugen, keine doppelt verwenden. Die letzte Abhängigkeit verwei
 npm i -D typescript @minecraft/server@2.12.0 @minecraft/server-ui@2.4.0
 ```
 
-Die Pakete enthalten nur Typen. Ihre Version muss zum Manifest passen. Nach JavaScript übersetzen oder bündeln, der Einstieg bleibt `scripts/main.js`.
+The packages contain only types. Their version must match the manifest. Compile or bundle to JavaScript; the entry point remains `scripts/main.js`.
 
 ## Script API
 
-### Reihenfolge beim Start
+### Startup order
 
 ```ts
 import {
@@ -71,7 +71,7 @@ import {
 } from "@minecraft/server";
 
 system.beforeEvents.startup.subscribe((event) => {
-  // Nur hier: Komponenten und Befehle anmelden. Die Welt existiert noch nicht.
+  // Only here: register components and commands. The world does not exist yet.
   event.itemComponentRegistry.registerCustomComponent("mypack:heal", {
     onConsume(use, { params }) {
       const { amount } = params as { amount: number };
@@ -83,13 +83,13 @@ system.beforeEvents.startup.subscribe((event) => {
   event.customCommandRegistry.registerCommand(
     {
       name: "mypack:coins",
-      description: "Zeigt oder setzt Coins",
+      description: "Shows or sets coins",
       permissionLevel: CommandPermissionLevel.Any,
       optionalParameters: [{ name: "amount", type: CustomCommandParamType.Integer }],
     },
     (origin, amount?: number) => {
       const player = origin.sourceEntity;
-      if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Nur für Spieler" };
+      if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Players only" };
       system.run(() => {
         if (amount !== undefined) player.setDynamicProperty("mypack:coins", amount);
         player.sendMessage(`Coins: ${player.getDynamicProperty("mypack:coins") ?? 0}`);
@@ -100,53 +100,53 @@ system.beforeEvents.startup.subscribe((event) => {
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
-  world.sendMessage("Add-on geladen");
+  world.sendMessage("Add-on loaded");
 });
 ```
 
-Seit 2.0 läuft das Skript **vor** dem Laden der Welt. Auf oberster Ebene darf man Events abonnieren, aber nicht `world.getDimension(…)`, `getAllPlayers()` oder Dynamic Properties benutzen.
+Since 2.0, the script runs **before** the world loads. At the top level you may subscribe to events, but not use `world.getDimension(…)`, `getAllPlayers()` or dynamic properties.
 
-### Vorher und nachher
+### Before and after
 
-- `world.beforeEvents.*` kann mit `event.cancel = true` abbrechen, ist aber schreibgeschützt. Änderungen an der Welt in `system.run(() => …)` packen. Dasselbe gilt in Befehls-Callbacks.
-- `world.afterEvents.*` darf alles ändern, aber nichts mehr verhindern.
+- `world.beforeEvents.*` can cancel with `event.cancel = true`, but is read-only. Wrap changes to the world in `system.run(() => …)`. The same applies in command callbacks.
+- `world.afterEvents.*` may change anything, but can no longer prevent anything.
 
 ```ts
 world.beforeEvents.playerBreakBlock.subscribe((event) => {
   if (event.block.typeId !== "minecraft:diamond_ore") return;
   event.cancel = true;
   const { player } = event;
-  system.run(() => player.sendMessage("Hier nicht abbauen"));
+  system.run(() => player.sendMessage("No mining here"));
 });
 ```
 
-### Zeit
+### Time
 
-`system.runTimeout(fn, 20)`, `system.runInterval(fn, 20)`, `system.clearRun(id)`, `await system.waitTicks(20)`. 20 Ticks sind eine Sekunde. Lange Arbeit als Generator mit `system.runJob` über Ticks verteilen, sonst bricht der Watchdog ab.
+`system.runTimeout(fn, 20)`, `system.runInterval(fn, 20)`, `system.clearRun(id)`, `await system.waitTicks(20)`. 20 ticks are one second. Spread long work across ticks as a generator with `system.runJob`, otherwise the watchdog aborts it.
 
-### Speichern
+### Saving data
 
-`setDynamicProperty` an `world`, Spielern, Entities und nicht stapelbaren Items. Werte: Zahl, Boolean, Text, Vektor. Objekte als JSON-Text. Schlüssel mit eigenem Präfix.
+`setDynamicProperty` on `world`, players, entities and non-stackable items. Values: number, boolean, string, vector. Store objects as a JSON string. Give keys your own prefix.
 
-### Oft falsch gemacht
+### Common mistakes
 
-- `entity.isValid` ist eine Eigenschaft, keine Methode. Vor Zugriffen nach einer Wartezeit prüfen.
-- `runCommandAsync` gibt es nicht mehr, `runCommand` arbeitet sofort. Meist ist die passende API-Methode besser.
-- `applyKnockback({ x, z }, verticalStrength)` nimmt einen Vektor.
-- `getBlock()` liefert `undefined`, wenn der Chunk nicht geladen ist.
-- Kein `fetch`, kein Dateizugriff, kein Node.js. HTTP nur über `@minecraft/server-net` auf dem Dedicated Server.
-- `itemStack` ist eine Kopie: nach Änderungen mit `container.setItem(slot, item)` zurückschreiben.
+- `entity.isValid` is a property, not a method. Check it before access after any delay.
+- `runCommandAsync` no longer exists, `runCommand` runs immediately. The matching API method is usually better.
+- `applyKnockback({ x, z }, verticalStrength)` takes a vector.
+- `getBlock()` returns `undefined` if the chunk is not loaded.
+- No `fetch`, no file access, no Node.js. HTTP only via `@minecraft/server-net` on the Dedicated Server.
+- `itemStack` is a copy: write it back with `container.setItem(slot, item)` after changes.
 
-### Oberflächen
+### User interfaces
 
 ```ts
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 export async function openMenu(player: Player) {
   const result = await new ActionFormData()
-    .title("Menü").body("Was möchtest du?")
+    .title("Menu").body("What would you like to do?")
     .button("Teleport", "textures/items/ender_pearl")
-    .button("Einstellungen")
+    .button("Settings")
     .show(player);
   if (result.canceled) return;
   if (result.selection === 1) await openSettings(player);
@@ -154,19 +154,19 @@ export async function openMenu(player: Player) {
 
 async function openSettings(player: Player) {
   const result = await new ModalFormData()
-    .title("Einstellungen")
+    .title("Settings")
     .textField("Name", "Alex")
-    .slider("Lautstärke", 0, 10, { defaultValue: 5, valueStep: 1 })
-    .toggle("Musik", { defaultValue: true })
-    .submitButton("Speichern")
+    .slider("Volume", 0, 10, { defaultValue: 5, valueStep: 1 })
+    .toggle("Music", { defaultValue: true })
+    .submitButton("Save")
     .show(player);
   if (result.canceled || !result.formValues) return;
   const [name, volume, music] = result.formValues;
 }
 ```
 
-- Ist noch ein Chat offen, endet `show` mit `cancelationReason` `UserBusy`. Dann kurz warten und erneut versuchen.
-- `CustomForm` und `MessageBox` können ihre Inhalte live ändern: Werte als `ObservableString`, `ObservableNumber` oder `ObservableBoolean` übergeben.
+- If a chat is still open, `show` ends with `cancelationReason` `UserBusy`. Wait briefly and try again.
+- `CustomForm` and `MessageBox` can change their contents live: pass values as `ObservableString`, `ObservableNumber` or `ObservableBoolean`.
 
 ## Items
 
@@ -188,11 +188,11 @@ async function openSettings(player: Player) {
 }
 ```
 
-- Eigene Komponenten stehen direkt unter `components`, ihre Werte kommen im zweiten Parameter als `params` an. Der alte Block `minecraft:custom_components` ist veraltet.
-- Bild in `textures/item_texture.json`: `{"resource_pack_name": "mypack", "texture_name": "atlas.items", "texture_data": {"mypack_apple_pie": {"textures": "textures/items/apple_pie"}}}`.
-- Name in `texts/de_DE.lang`: `item.mypack:apple_pie=Apfelkuchen`.
+- Custom components go directly under `components`; their values arrive in the second parameter as `params`. The old `minecraft:custom_components` block is deprecated.
+- Image in `textures/item_texture.json`: `{"resource_pack_name": "mypack", "texture_name": "atlas.items", "texture_data": {"mypack_apple_pie": {"textures": "textures/items/apple_pie"}}}`.
+- Name in `texts/en_US.lang`: `item.mypack:apple_pie=Apple Pie`.
 
-## Blöcke
+## Blocks
 
 ```json
 {
@@ -216,18 +216,18 @@ async function openSettings(player: Player) {
 }
 ```
 
-Im Skript: `block.setPermutation(block.permutation.withState("mypack:lit", true))`. Callbacks für Blöcke: `onPlace`, `onPlayerInteract`, `onPlayerBreak`, `onStepOn`, `onTick` (mit `minecraft:tick`), `onRandomTick`, `beforeOnPlayerPlace`, `onRedstoneUpdate`.
+In the script: `block.setPermutation(block.permutation.withState("mypack:lit", true))`. Callbacks for blocks: `onPlace`, `onPlayerInteract`, `onPlayerBreak`, `onStepOn`, `onTick` (with `minecraft:tick`), `onRandomTick`, `beforeOnPlayerPlace`, `onRedstoneUpdate`.
 
 ## Entities
 
-- Verhalten im Behavior Pack (`minecraft:entity`): `description`, `component_groups`, `components`, `events`. Aussehen im Resource Pack (`minecraft:client_entity`).
-- `component_groups` an- und abschalten mit Events (`add`, `remove`), im Skript `entity.triggerEvent("mypack:rage")`.
-- KI besteht aus `minecraft:behavior.*`. Kleinere `priority` gewinnt.
-- Ab `format_version` 1.26.50 prüft das Spiel Entities streng: Unbekannte Felder sind Fehler statt stiller Warnungen.
+- Behavior goes in the behavior pack (`minecraft:entity`): `description`, `component_groups`, `components`, `events`. Appearance goes in the resource pack (`minecraft:client_entity`).
+- Switch `component_groups` on and off with events (`add`, `remove`), in scripts with `entity.triggerEvent("mypack:rage")`.
+- AI consists of `minecraft:behavior.*`. The lower `priority` wins.
+- From `format_version` 1.26.50, the game validates entities strictly: unknown fields are errors instead of silent warnings.
 
-## Fehler suchen
+## Debugging
 
-- Content Log in den Einstellungen unter „Creator“ einschalten. Dort stehen JSON- und Skriptfehler.
-- `/reload` lädt Skripte und Funktionen neu. Neue Items, Blöcke und Entities brauchen einen Neustart der Welt.
-- Beim Weitergeben `version` im Manifest erhöhen, sonst behalten Geräte die alte Fassung.
-- Vorlagen von Mojang: https://github.com/Mojang/bedrock-samples
+- Turn on the content log in the settings under "Creator". It shows JSON and script errors.
+- `/reload` reloads scripts and functions. New items, blocks and entities require a world restart.
+- When distributing, increase `version` in the manifest, otherwise devices keep the old version.
+- Templates from Mojang: https://github.com/Mojang/bedrock-samples

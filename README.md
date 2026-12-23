@@ -1,29 +1,29 @@
 # Skills
 
-Claude Skills, die aktuelles Wissen zu Web, Minecraft, Roblox und Rust bündeln. Claude lädt einen Skill von selbst, sobald die Aufgabe passt. Alle Texte sind selbst geschrieben, Grundlage sind die offiziellen Dokumentationen und Quelltexte. Stand: Dezember 2026.
+Claude skills that bundle up-to-date knowledge about web, Minecraft, Roblox and Rust development. Claude loads a skill on its own as soon as the task fits. All texts are written from scratch, based on the official documentation and source code. As of December 2026.
 
-| Skill | Inhalt | Version |
+| Skill | Content | Version |
 |---|---|---|
-| [html-css-javascript](html-css-javascript/SKILL.md) | Webseiten ohne Framework, Tailwind | Browserstand 12/2026 |
-| [typescript](typescript/SKILL.md) | Sprache, tsconfig, Zod | 7.1 |
+| [html-css-javascript](html-css-javascript/SKILL.md) | Websites without a framework, Tailwind | Browsers as of 12/2026 |
+| [typescript](typescript/SKILL.md) | Language, tsconfig, Zod | 7.1 |
 | [react](react/SKILL.md) | Hooks, Actions, Suspense, Compiler | 19.3 |
 | [nextjs](nextjs/SKILL.md) | App Router, Cache Components | 16.5 |
-| [astro](astro/SKILL.md) | Inhaltsseiten, Inseln, Actions | 7.5 |
-| [nodejs](nodejs/SKILL.md) | APIs, Datenbank, Tests, Betrieb | 26 LTS |
-| [minecraft-skript](minecraft-skript/SKILL.md) | Skript mit SkBee | 2.17 / 3.26 |
-| [minecraft-paper](minecraft-paper/SKILL.md) | Server-Plugins | 26.4 |
-| [minecraft-fabric](minecraft-fabric/SKILL.md) | Fabric-Mods | 26.4 |
-| [minecraft-neoforge](minecraft-neoforge/SKILL.md) | NeoForge-Mods | 26.4 |
-| [minecraft-datapacks](minecraft-datapacks/SKILL.md) | Datapacks, Resource Packs | 26.4 |
+| [astro](astro/SKILL.md) | Content sites, islands, Actions | 7.5 |
+| [nodejs](nodejs/SKILL.md) | APIs, databases, tests, production | 26 LTS |
+| [minecraft-skript](minecraft-skript/SKILL.md) | Skript with SkBee | 2.17 / 3.26 |
+| [minecraft-paper](minecraft-paper/SKILL.md) | Server plugins | 26.4 |
+| [minecraft-fabric](minecraft-fabric/SKILL.md) | Fabric mods | 26.4 |
+| [minecraft-neoforge](minecraft-neoforge/SKILL.md) | NeoForge mods | 26.4 |
+| [minecraft-datapacks](minecraft-datapacks/SKILL.md) | Data packs, resource packs | 26.4 |
 | [minecraft-bedrock](minecraft-bedrock/SKILL.md) | Add-ons, Script API | 1.26.70 |
-| [roblox](roblox/SKILL.md) | Spiele mit Luau | 12/2026 |
-| [rust](rust/SKILL.md) | Programmiersprache Rust | 1.100 |
+| [roblox](roblox/SKILL.md) | Games with Luau | 12/2026 |
+| [rust](rust/SKILL.md) | The Rust programming language | 1.100 |
 
-Prüfskripte, Testprojekte und Quellenliste liegen in [.werkstatt](.werkstatt/README.md).
+Check scripts, test projects and the list of sources are in [.workshop](.workshop/README.md).
 
-## Installieren
+## Installation
 
-Für alle Projekte nach `~/.claude/skills/` kopieren, für ein einzelnes Projekt nach `.claude/skills/`:
+Copy to `~/.claude/skills/` for all projects, or to `.claude/skills/` for a single project:
 
 ```bash
 git clone https://github.com/MaximanuDE/Skills.git

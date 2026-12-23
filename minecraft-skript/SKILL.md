@@ -1,32 +1,32 @@
 ---
 name: minecraft-skript
-description: Skript (SkriptLang) und das Addon SkBee für Minecraft-Paper-Server, Stand Skript 2.17 und SkBee 3.26. Laden, sobald eine .sk-Datei geschrieben, geändert oder repariert wird oder es um Skript-Events, Befehle mit Subcommands und Vorschlägen, Variablen, Funktionen, GUIs, NBT, Item-Komponenten, Text-Komponenten, Dialoge, Fastboards, Bounds, Rezepte oder andere SkBee-Syntax geht.
+description: Skript (SkriptLang) and the SkBee addon for Minecraft Paper servers, as of Skript 2.17 and SkBee 3.26. Load whenever a .sk file is written, changed or fixed, or when the topic is Skript events, commands with subcommands and suggestions, variables, functions, GUIs, NBT, item components, text components, dialogs, fastboards, bounds, recipes or other SkBee syntax.
 ---
 
 # Skript + SkBee
 
-Stand: **Skript 2.17.2**, **SkBee 3.26.0**, Minecraft 26.x (Paper), Java 25.
+As of: **Skript 2.17.2**, **SkBee 3.26.0**, Minecraft 26.x (Paper), Java 25.
 
-Trainingswissen über Skript ist meist veraltet oder mit Syntax anderer Addons (SkQuery, Skellett, skript-gui, SkRayFall) vermischt. Deshalb gilt:
+Training knowledge about Skript is usually outdated or mixed with syntax from other addons (SkQuery, Skellett, skript-gui, SkRayFall). Therefore:
 
-1. **Keine Syntax erfinden.** Skript liest sich wie Englisch, akzeptiert aber nur registrierte Muster. Steht eine Zeile weder hier noch in den Referenzen, in der Doku nachsehen (siehe unten).
-2. **Zuerst Skript selbst, dann SkBee.** Vieles, wofür früher ein Addon nötig war, kann Skript heute allein (Tabelle unten).
-3. **Benötigte Addons nennen.** Nutzt ein Skript SkBee-Syntax, das als Kommentar in die erste Zeile schreiben.
-4. Nach Server- und Skript-Version fragen, wenn sie unklar ist und die Syntax davon abhängt.
+1. **Do not invent syntax.** Skript reads like English but only accepts registered patterns. If a line appears neither here nor in the references, look it up in the docs (see below).
+2. **Skript itself first, then SkBee.** Much of what used to require an addon now works in Skript alone (table below).
+3. **Name the required addons.** If a script uses SkBee syntax, say so in a comment on the first line.
+4. Ask for the server and Skript version if it is unclear and the syntax depends on it.
 
-## Referenzen
+## References
 
-| Datei | Inhalt |
+| File | Contents |
 |---|---|
-| [references/skript.md](references/skript.md) | Befehle, Subcommands, Vorschläge, Listen, Schleifen, Funktionen, Text, GUIs, Items, Bossbars, Partikel, Displays, Experimente |
-| [references/skbee-items-nbt.md](references/skbee-items-nbt.md) | NBT, Item-Komponenten, Attribute, Rezepte |
-| [references/skbee-ui.md](references/skbee-ui.md) | Text-Komponenten, Klick/Hover, Dialoge, Fastboard, Teams und Objectives |
-| [references/skbee-world.md](references/skbee-world.md) | Bounds, Tasks, Switch, Raytrace, Welten, Strukturen, Chunks, Events |
+| [references/skript.md](references/skript.md) | Commands, subcommands, suggestions, lists, loops, functions, text, GUIs, items, boss bars, particles, displays, experiments |
+| [references/skbee-items-nbt.md](references/skbee-items-nbt.md) | NBT, item components, attributes, recipes |
+| [references/skbee-ui.md](references/skbee-ui.md) | Text components, click/hover, dialogs, fastboard, teams and objectives |
+| [references/skbee-world.md](references/skbee-world.md) | Bounds, tasks, switch, raytrace, worlds, structures, chunks, events |
 
-## Grundgerüst
+## Basic skeleton
 
 ```
-# Benötigt: Skript 2.17+
+# Requires: Skript 2.17+
 options:
 	prefix: <gray>[<gold>Shop<gray>]
 
@@ -38,70 +38,70 @@ function addCoins(p: offline player, amount: integer) :: integer:
 	return {coins::%uuid of {_p}%}
 
 command /coins [<player>]:
-	description: Zeigt den Kontostand
-	usage: /coins [Spieler]
+	description: Shows the balance
+	usage: /coins [player]
 	permission: shop.coins
 	executable by: players
 	trigger:
 		set {_target} to arg-1 ? player
-		send "{@prefix} <white>%{_target}% hat %{coins::%uuid of {_target}%}% Coins"
+		send "{@prefix} <white>%{_target}% has %{coins::%uuid of {_target}%}% coins"
 
 on join:
 	set join message to "<green>+ <white>%player%"
 ```
 
-## Regeln, die am häufigsten verletzt werden
+## The most commonly broken rules
 
-- **Einrückung:** pro Datei nur Tabs *oder* nur Leerzeichen, jede Ebene gleich weit. Hinter jedem Abschnittskopf steht `:`.
-- **Struktur:** Auf oberster Ebene stehen nur Strukturen (`on …:`, `command …:`, `function …:`, `options:`, `variables:`, `aliases:`, `every …:`, `using …`). Effekte gehören hinein, nie daneben.
-- **Variablen:**
-  - `{_lokal}` gilt nur im aktuellen Trigger. `{global}` bleibt über Neustarts erhalten.
-  - `{liste::*}` ist die ganze Liste, `{liste::%key%}` ein Eintrag. Ein einzelner `:` hat keine Wirkung.
-  - Spielerdaten immer unter `%uuid of player%` ablegen, nie unter `%player%`: der Name kann sich ändern.
-  - Für flüchtige globale Werte `{-name}` nutzen. Sie werden nie auf die Platte geschrieben und sind nach einem Neustart weg.
-- **Ausdrücke im Text** stehen zwischen `%…%`. Ein echtes Prozentzeichen ist `%%`, ein Anführungszeichen `""`.
-- **`wait`** pausiert nur den laufenden Trigger. Danach ist das Event vorbei: `cancel event` und Änderungen an Event-Werten müssen **vor** dem `wait` stehen. Nach dem Warten prüfen, ob der Spieler noch online ist.
-- **Bedingungen** als eigene Zeile (`player has permission "x"`) verlassen den aktuellen Abschnitt, wenn sie falsch sind: auf oberster Ebene endet der Trigger, in einer Schleife kommt das nächste Element, in einem `if` geht es dahinter weiter. `if …:` steuert nur den eigenen Block.
-- **Vergleiche:** `is`, `is not`, `is set`, `>`, `>=`, `is between 1 and 5`. `=` geht auch.
-- **`loop all players:`** und dann `loop-player` oder `loop-value`. Verschachtelt `loop-value-1`, `loop-value-2` oder besser `for {_p} in all players:`.
-- **Schleifen über Zeit:** `every 1 second:` läuft global. Pro Spieler wiederholt laufende `while`-Schleifen brauchen ein `wait` und eine Abbruchbedingung wie `player is online`.
-- **Abbrüche:** `stop` beendet den Trigger, `exit loop` nur die Schleife, `continue` springt weiter, `return` liefert den Funktionswert.
+- **Indentation:** only tabs *or* only spaces per file, every level the same width. Every section header ends with `:`.
+- **Structure:** Only structures belong at the top level (`on …:`, `command …:`, `function …:`, `options:`, `variables:`, `aliases:`, `every …:`, `using …`). Effects go inside them, never next to them.
+- **Variables:**
+  - `{_local}` only exists in the current trigger. `{global}` survives restarts.
+  - `{list::*}` is the whole list, `{list::%key%}` a single entry. A single `:` has no effect.
+  - Always store player data under `%uuid of player%`, never under `%player%`: the name can change.
+  - Use `{-name}` for temporary global values. They are never written to disk and are gone after a restart.
+- **Expressions in text** go between `%…%`. A literal percent sign is `%%`, a quotation mark `""`.
+- **`wait`** only pauses the running trigger. Afterwards the event is over: `cancel event` and changes to event values must come **before** the `wait`. After waiting, check whether the player is still online.
+- **Conditions** on their own line (`player has permission "x"`) leave the current section when they are false: at the top level the trigger ends, in a loop the next element follows, in an `if` execution continues after it. `if …:` only controls its own block.
+- **Comparisons:** `is`, `is not`, `is set`, `>`, `>=`, `is between 1 and 5`. `=` works too.
+- **`loop all players:`** and then `loop-player` or `loop-value`. When nested, `loop-value-1`, `loop-value-2` or better `for {_p} in all players:`.
+- **Loops over time:** `every 1 second:` runs globally. `while` loops that repeat per player need a `wait` and an exit condition such as `player is online`.
+- **Exiting:** `stop` ends the trigger, `exit loop` only the loop, `continue` skips to the next iteration, `return` returns the function value.
 
-## Was Skript inzwischen selbst kann
+## What Skript can now do itself
 
-| Aufgabe | Skript-Syntax | seit |
+| Task | Skript syntax | Since |
 |---|---|---|
-| Daten auf Items, Entities, Blöcken | `set persistent data tag "ns:key" of {_item} to 5` | 2.15 |
-| Action Bar, Titel an alle Empfänger | `send action bar "…" to player` | 2.15 |
-| MiniMessage-Text (`<gradient:…>`, `<rainbow>`) | direkt im Text | 2.15 |
-| Bossbars | `set {_bar} to a red boss bar with title "…"` | 2.16 |
-| Verzögerter Abschnitt | `wait 3 seconds:` mit Block darunter | 2.16 |
-| Leinen, Skull-Texturen, Tab-Priorität | siehe Doku | 2.16 |
-| Subcommands, Vorschläge, Wahl-Argumente | siehe Referenz | 2.17 |
-| Item-Modell | `set item model of {_item} to "ns:id"` | 2.17 |
-| `for`-Schleifen ohne Experiment | `for {_i}, {_v} in {liste::*}:` | 2.14 |
-| Potion-Effekte als Objekt, Partikel mit Daten | siehe Referenz | 2.14 |
+| Data on items, entities, blocks | `set persistent data tag "ns:key" of {_item} to 5` | 2.15 |
+| Action bar, titles to any recipients | `send action bar "…" to player` | 2.15 |
+| MiniMessage text (`<gradient:…>`, `<rainbow>`) | directly in the text | 2.15 |
+| Boss bars | `set {_bar} to a red boss bar with title "…"` | 2.16 |
+| Delayed section | `wait 3 seconds:` with a block below it | 2.16 |
+| Leashes, skull textures, tab priority | see docs | 2.16 |
+| Subcommands, suggestions, choice arguments | see reference | 2.17 |
+| Item model | `set item model of {_item} to "ns:id"` | 2.17 |
+| `for` loops without an experiment | `for {_i}, {_v} in {list::*}:` | 2.14 |
+| Potion effects as objects, particles with data | see reference | 2.14 |
 
-SkBee braucht man weiterhin für NBT, die meisten Item-Komponenten, Dialoge, Fastboards, Bounds, eigene Rezepte, Welterzeugung, Raytracing und Teams.
+SkBee is still needed for NBT, most item components, dialogs, fastboards, bounds, custom recipes, world creation, raytracing and teams.
 
-## SkBee einrichten
+## Setting up SkBee
 
-- Läuft nur auf Paper (oder Forks) und unterstützt die jeweils neuesten drei Skript- und Minecraft-Hauptversionen.
-- In `plugins/SkBee/config.yml` lassen sich Element-Gruppen einzeln abschalten. Wird gültige SkBee-Syntax nicht erkannt, dort zuerst nachsehen.
-- Veraltet: `… property of …` (Properties), `scoreboard of player` für Zeilen (jetzt `fastboard`), `structure "x"` (jetzt `structure template`), Bound-Koordinaten (jetzt Bound-Locations).
+- Only runs on Paper (or forks) and supports the latest three major versions of Skript and of Minecraft.
+- Element groups can be disabled individually in `plugins/SkBee/config.yml`. If valid SkBee syntax is not recognized, check there first.
+- Deprecated: `… property of …` (properties), `scoreboard of player` for lines (now `fastboard`), `structure "x"` (now `structure template`), bound coordinates (now bound locations).
 
-## Arbeiten und Fehler suchen
+## Working and debugging
 
-- Skripte liegen in `plugins/Skript/scripts/`. Dateien, deren Name mit `-` beginnt, sind deaktiviert.
-- `/sk reload <datei>` lädt neu, `/sk reload scripts` alle. `/sk info` zeigt Versionen und Addons.
-- `auto reload` als oberste Zeile lädt die Datei bei jeder Speicherung neu (nur zur Entwicklung).
-- `Can't understand this condition/effect`: Syntax falsch, Addon fehlt oder ist zu alt.
-- `can't be … in this event`: der Event-Wert existiert dort nicht.
-- Bedingtes Laden, wenn ein Addon fehlen darf: `parse if plugin "SkBee" is enabled:`.
-- Zum Eingrenzen `broadcast "%{_x}%"`. `<none>` heißt: nicht gesetzt.
+- Scripts live in `plugins/Skript/scripts/`. Files whose name starts with `-` are disabled.
+- `/sk reload <file>` reloads one file, `/sk reload scripts` all of them. `/sk info` shows versions and addons.
+- `auto reload` as the top line reloads the file on every save (development only).
+- `Can't understand this condition/effect`: the syntax is wrong, or an addon is missing or too old.
+- `can't be … in this event`: the event value does not exist there.
+- Conditional loading when an addon may be missing: `parse if plugin "SkBee" is enabled:`.
+- To narrow a problem down, use `broadcast "%{_x}%"`. `<none>` means: not set.
 
-## Nachschlagen
+## Looking things up
 
-- Skript-Doku: https://docs.skriptlang.org (maschinenlesbar: `/docs.json`)
-- SkBee-Wiki: https://github.com/ShaneBeee/SkBee/wiki
-- Alle Addons durchsuchbar: https://skripthub.net/docs/ (Angaben zur Version beachten)
+- Skript docs: https://docs.skriptlang.org (machine-readable: `/docs.json`)
+- SkBee wiki: https://github.com/ShaneBeee/SkBee/wiki
+- All addons, searchable: https://skripthub.net/docs/ (mind the version info)

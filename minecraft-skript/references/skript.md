@@ -1,49 +1,49 @@
-# Skript 2.17: Syntax im Detail
+# Skript 2.17: Syntax in Detail
 
-## Befehle
+## Commands
 
-Seit 2.17 nutzt Skript das Brigadier-System von Minecraft. Der Client prüft und färbt Argumente live.
+Since 2.17, Skript uses Minecraft's Brigadier system. The client checks and colors arguments live.
 
 ```
 command /home:
 	aliases: /h
-	description: Verwaltet deine Homes
+	description: Manages your homes
 	permission: homes.use
 	executable by: players
 
 	subcommand set <name: text>:
 		trigger:
 			set {homes::%uuid of player%::%{_name}%} to location of player
-			send "<green>Home %{_name}% gesetzt"
+			send "<green>Home %{_name}% set"
 
 	subcommand <name: text>:
 		suggestions:
 			set suggestions for the text argument to indices of {homes::%uuid of player%::*}
 		trigger:
 			if {homes::%uuid of player%::%{_name}%} is not set:
-				fail the command execution with the error message "Dieses Home gibt es nicht."
+				fail the command execution with the error message "This home does not exist."
 			teleport player to {homes::%uuid of player%::%{_name}%}
 ```
 
-| Baustein | Bedeutung |
+| Building block | Meaning |
 |---|---|
-| `<text>`, `<player>`, `<integer>` | Pflichtargument, Zugriff mit `arg-1`, `text argument`, `player argument` |
-| `[<text>]` | freiwillig, vor Gebrauch mit `arg-1 is set` prüfen |
-| `<name: text>` | benannt, verfügbar als `{_name}` |
-| `<x: number between 1 and 10>` | Bereich, auch `above 5` und `below 5`, nur bei einzelnen Zahlen |
-| `<players>` | Mehrzahl, Zugriff als Liste |
-| `[<integer = 1>]` | freiwillig mit Vorgabewert |
-| `(add\|remove)` | Wahl, Zugriff mit `the choice argument` oder `choice arg-1` |
+| `<text>`, `<player>`, `<integer>` | Required argument, accessed with `arg-1`, `text argument`, `player argument` |
+| `[<text>]` | optional, check with `arg-1 is set` before use |
+| `<name: text>` | named, available as `{_name}` |
+| `<x: number between 1 and 10>` | range, also `above 5` and `below 5`, only for single numbers |
+| `<players>` | plural, accessed as a list |
+| `[<integer = 1>]` | optional with a default value |
+| `(add\|remove)` | choice, accessed with `the choice argument` or `choice arg-1` |
 
-- Einträge: `aliases`, `description`, `usage`, `prefix`, `permission`, `executable by` (`players`, `operators`, `console`, `blocks`), `cooldown`, `cooldown message`, `cooldown bypass`, `cooldown storage`, `suggestions`, `trigger`, `subcommand …`, `subcommands …` (Gruppe ohne eigenen `trigger`).
-- `aliases`, `description` und `prefix` gibt es nur beim Hauptbefehl. Ein Unterbefehl darf nicht mehr Absender erlauben als sein Elternbefehl.
-- **`permission message` ist veraltet:** Befehle ohne Berechtigung bekommt der Client gar nicht mehr angezeigt.
-- Diese Texte stehen **ohne Anführungszeichen**: `cooldown message: Warte noch %remaining time%.`
-- `sender` ist, wer den Befehl schickt, `executor`, in wessen Namen er läuft (`/execute as`).
-- Vorschläge je Argument: `set arg-1's suggestions to "a" and "b"`, `add "c" to the suggestions for the text argument`. Mit `current input` und bereits gesetzten Argumenten lassen sie sich abhängig machen. `disable filtering for the text argument's suggestions` zeigt sie ungefiltert.
-- Text ohne Anführungszeichen erlaubt Minecraft nur mit `A-Z 0-9 _ - . +`. Umlaute und Ähnliches brauchen in der Eingabe `"…"` oder `enable lenient text arguments: true` in `config.sk`.
+- Entries: `aliases`, `description`, `usage`, `prefix`, `permission`, `executable by` (`players`, `operators`, `console`, `blocks`), `cooldown`, `cooldown message`, `cooldown bypass`, `cooldown storage`, `suggestions`, `trigger`, `subcommand …`, `subcommands …` (group without its own `trigger`).
+- `aliases`, `description` and `prefix` only exist on the main command. A subcommand may not allow more senders than its parent command.
+- **`permission message` is deprecated:** the client is no longer shown commands it has no permission for.
+- These texts are written **without quotation marks**: `cooldown message: Wait another %remaining time%.`
+- `sender` is whoever sends the command, `executor` is whoever it runs as (`/execute as`).
+- Suggestions per argument: `set arg-1's suggestions to "a" and "b"`, `add "c" to the suggestions for the text argument`. Use `current input` and arguments that are already set to make them context-dependent. `disable filtering for the text argument's suggestions` shows them unfiltered.
+- Minecraft only allows unquoted text with `A-Z 0-9 _ - . +`. Umlauts and similar characters need `"…"` in the input or `enable lenient text arguments: true` in `config.sk`.
 
-Befehle ausführen: `make player execute command "/spawn"`, `execute console command "/say hi"`.
+Running commands: `make player execute command "/spawn"`, `execute console command "/say hi"`.
 
 ## Events
 
@@ -57,38 +57,38 @@ on death of a zombie:
 	clear drops
 	add 1 diamond to drops
 on inventory click:
-on region enter:            # nur mit Regions-Plugin
+on region enter:            # only with a region plugin
 every 5 minutes:
-at 18:00:                   # Minecraft-Zeit in allen Welten
+at 18:00:                   # Minecraft time in all worlds
 on load:
 on unload:
-on any chat with priority lowest:   # auch abgebrochene Events
+on any chat with priority lowest:   # cancelled events too
 ```
 
-Werte: `player`, `event-block`, `event-entity`, `event-item`, `attacker`, `victim`, `clicked block`, `event-location`. `past event-block` und `future event-block` liefern den Zustand davor und danach, sofern das Event ihn kennt.
+Values: `player`, `event-block`, `event-entity`, `event-item`, `attacker`, `victim`, `clicked block`, `event-location`. `past event-block` and `future event-block` return the state before and after, provided the event knows it.
 
-## Bedingungen
+## Conditions
 
 ```
 if all:
 	player is sneaking
 	player's tool is a diamond sword
 then:
-	send "Bereit"
+	send "Ready"
 else if any:
 	player is op
 	player has permission "x.y"
 then:
-	send "Darf trotzdem"
+	send "Allowed anyway"
 else:
-	send "Nein"
+	send "No"
 
 chance of 25%
-set {_x} to {_a} ? "Vorgabe"                       # Vorgabe, wenn nicht gesetzt
-set {_y} to "ja" if player is op, else "nein"
+set {_x} to {_a} ? "Default"                       # default if not set
+set {_y} to "yes" if player is op, else "no"
 ```
 
-## Listen und Schleifen
+## Lists and loops
 
 ```
 add player to {queue::*}
@@ -109,7 +109,7 @@ loop 5 times:
 	send "%loop-number%"
 ```
 
-Ohne Schleife, mit `input` für das jeweilige Element:
+Without a loop, with `input` for the respective element:
 
 ```
 set {_staff::*} to all players where [player input has permission "staff"]
@@ -123,7 +123,7 @@ all players except player
 recursive {data::*}
 ```
 
-## Funktionen
+## Functions
 
 ```
 function heal(p: player, amount: number = 10):
@@ -133,25 +133,25 @@ local function apple(n: integer) :: item:
 	return {_n} of apple
 ```
 
-- `local` begrenzt die Funktion auf die Datei. Listen gehen mit Mehrzahl: `function total(n: numbers) :: number:`, darin `{_n::*}`.
-- Kein `wait` vor einem `return`: der Aufrufer wartet nicht.
+- `local` limits the function to the file. Lists work with the plural: `function total(n: numbers) :: number:`, inside it `{_n::*}`.
+- No `wait` before a `return`: the caller does not wait.
 
 ## Text
 
-- Seit 2.15 versteht Skript MiniMessage: `<red>`, `<#ff8800>`, `<bold>`, `<gradient:red:gold>…</gradient>`, `<rainbow>`, `<reset>`. Alte Codes (`&c`) gehen weiter; in neuem Code Tags benutzen.
-- Automatisch wirken nur **sichere** Tags (Farben, Stile). Klick- und Hover-Tags brauchen `formatted`:
+- Since 2.15, Skript understands MiniMessage: `<red>`, `<#ff8800>`, `<bold>`, `<gradient:red:gold>…</gradient>`, `<rainbow>`, `<reset>`. Old codes (`&c`) still work; use tags in new code.
+- Only **safe** tags (colors, styles) work automatically. Click and hover tags need `formatted`:
 
 ```
-send formatted "<click:run_command:'/spawn'><hover:show_text:'Zum Spawn'>[Spawn]" to player
+send formatted "<click:run_command:'/spawn'><hover:show_text:'Go to spawn'>[Spawn]" to player
 ```
 
-- Texte von Spielern nie mit `formatted` ausgeben. `uncolored {_s}` und `unformatted {_s}` entfernen Tags, `raw "…"` gibt sie unverändert aus.
+- Never output text from players with `formatted`. `uncolored {_s}` and `unformatted {_s}` remove tags, `raw "…"` outputs them unchanged.
 
 ```
-send title "<gold>Level up" with subtitle "Stufe %{_lvl}%" to player for 3 seconds with fade in 5 ticks and fade out 5 ticks
+send title "<gold>Level up" with subtitle "Level %{_lvl}%" to player for 3 seconds with fade in 5 ticks and fade out 5 ticks
 send action bar "<yellow>%health of player% HP" to player
 replace all "a" with "b" in {_s}
-set {_s} to "Hallo [name]" where "[name]" is replaced with "%player%"
+set {_s} to "Hello [name]" where "[name]" is replaced with "%player%"
 set {_parts::*} to split {_s} at ","
 set {_s} to join {_parts::*} with ", "
 uppercase {_s}
@@ -164,8 +164,8 @@ length of {_s}
 command /menu:
 	executable by: players
 	trigger:
-		set {_gui} to a new chest inventory with 3 rows named "<dark_gray>Menü"
-		set slot 13 of {_gui} to diamond named "<aqua>Belohnung" with lore "<gray>Klick mich"
+		set {_gui} to a new chest inventory with 3 rows named "<dark_gray>Menu"
+		set slot 13 of {_gui} to diamond named "<aqua>Reward" with lore "<gray>Click me"
 		set {-menu::%uuid of player%} to {_gui}
 		open {_gui} to player
 
@@ -180,12 +180,12 @@ on inventory close:
 	delete {-menu::%uuid of player%}
 ```
 
-GUIs über das Inventar-Objekt erkennen, nicht über den Titel: den kann ein Spieler mit einem Amboss nachahmen. Plätze zählen ab 0.
+Identify GUIs by the inventory object, not by the title: a player can imitate the title with an anvil. Slots count from 0.
 
 ## Items
 
 ```
-set {_i} to diamond sword of sharpness 5 and unbreaking 3 named "<red>Klinge" with lore "Zeile 1" and "Zeile 2"
+set {_i} to diamond sword of sharpness 5 and unbreaking 3 named "<red>Blade" with lore "Line 1" and "Line 2"
 set {_i} to {_i} with item flags hide enchants and hide attributes
 set {_i} to {_i} with model "mypack:blade"
 set custom model data of {_i} to 3
@@ -194,10 +194,10 @@ set persistent data tag "mypack:id" of {_i} to "blade"
 if persistent data tag "mypack:id" of player's tool is "blade":
 ```
 
-Eigene Items über Persistent Data erkennen, nie über Name oder Lore.
-`skull of player` liefert einen Kopf.
+Identify custom items by persistent data, never by name or lore.
+`skull of player` returns a head.
 
-## Entities, Displays, Partikel
+## Entities, displays, particles
 
 ```
 spawn a zombie at location of player:
@@ -206,7 +206,7 @@ spawn a zombie at location of player:
 	set display name of entity to "<red>Boss"
 
 spawn a text display at location of player:
-	set text of entity to "<yellow>Willkommen"
+	set text of entity to "<yellow>Welcome"
 	set billboard of entity to center
 	set display scale of entity to vector(2, 2, 2)
 
@@ -218,12 +218,12 @@ play sound "entity.player.levelup" at volume 1 at pitch 1.2 to player
 push player upwards at speed 1
 ```
 
-In Skript ist die Herzanzahl halbiert: `health of player` 10 bedeutet volle 20 HP.
+Health values are halved in Skript: `health of player` 10 means the full 20 HP.
 
-## Bossbar
+## Boss bar
 
 ```
-set {_bar} to a new keyed red boss bar with key "mypack:event" titled "<red>Drache"
+set {_bar} to a new keyed red boss bar with key "mypack:event" titled "<red>Dragon"
 set progress of {_bar} to 50%
 add player to viewers of {_bar}
 wait 10 seconds
@@ -232,7 +232,7 @@ remove player from viewers of {_bar}
 set title of boss bar with key "mypack:event" to "Phase 2"
 ```
 
-## Schadensquelle
+## Damage source
 
 ```
 damage player by 5 using a custom damage source:
@@ -240,45 +240,45 @@ damage player by 5 using a custom damage source:
 	set the causing entity to {_attacker}
 ```
 
-## Experimente
+## Experiments
 
-Je Datei ganz oben einschalten:
+Enable per file at the very top:
 
-| Zeile | Zweck | Status |
+| Line | Purpose | Status |
 |---|---|---|
-| `using type hints` | Typfehler bei lokalen Variablen schon beim Laden | experimentell |
-| `using error catching` | `catch runtime errors:` und `last caught runtime errors` | experimentell |
-| `using queues` | `a queue of …`, Entnahme mit `first element of` | experimentell |
-| `using reflection` | Skripte und Funktionen als Objekte, `run {_f} with arguments …` | stabil |
-| `using equippable components` | Skripts eigene Equippable-Syntax | experimentell |
+| `using type hints` | Type errors for local variables already at load time | experimental |
+| `using error catching` | `catch runtime errors:` and `last caught runtime errors` | experimental |
+| `using queues` | `a queue of …`, take elements out with `first element of` | experimental |
+| `using reflection` | Scripts and functions as objects, `run {_f} with arguments …` | stable |
+| `using equippable components` | Skript's own equippable syntax | experimental |
 
-`for`-Schleifen und Schadensquellen sind normale Syntax und brauchen kein `using`.
+`for` loops and damage sources are regular syntax and need no `using`.
 
-## Leistung
+## Performance
 
-- Globale Werte, die ständig wechseln (Cooldowns, Positionen), als `{-…}` halten: die werden nicht gespeichert.
-- `loop all blocks in radius 20` umfasst über 30.000 Blöcke. Radius klein halten oder über Ticks verteilen.
-- `every tick` vermeiden. Meist reicht ein Event oder `every 5 ticks`.
-- Cooldown über Datum statt Countdown: `set {-cd::%uuid of player%} to now`, später `difference between {-cd::%uuid of player%} and now < 5 seconds`.
+- Keep global values that change constantly (cooldowns, positions) as `{-…}`: those are not saved.
+- `loop all blocks in radius 20` covers more than 30,000 blocks. Keep the radius small or spread the work over ticks.
+- Avoid `every tick`. An event or `every 5 ticks` is usually enough.
+- Cooldown by date instead of countdown: `set {-cd::%uuid of player%} to now`, later `difference between {-cd::%uuid of player%} and now < 5 seconds`.
 
-## Event-Übersicht
+## Event overview
 
-| Bereich | Events (nach `on`) |
+| Area | Events (after `on`) |
 |---|---|
-| Spieler | `connect`, `join`, `first join`, `quit`, `kick`, `respawn`, `chat`, `command "/x"`, `jump`, `toggle sneak`, `toggle sprint`, `toggle flight`, `gamemode change`, `world change`, `level change`, `tool change`, `swap hand items`, `consume`, `resource pack response` |
-| Blöcke | `break of …`, `place of …`, `click on …`, `block damage`, `physics`, `grow of …`, `burn`, `ignition`, `fade`, `form`, `spread`, `redstone`, `piston extend`, `pressure plate`, `sign change`, `harvest of …` |
+| Player | `connect`, `join`, `first join`, `quit`, `kick`, `respawn`, `chat`, `command "/x"`, `jump`, `toggle sneak`, `toggle sprint`, `toggle flight`, `gamemode change`, `world change`, `level change`, `tool change`, `swap hand items`, `consume`, `resource pack response` |
+| Blocks | `break of …`, `place of …`, `click on …`, `block damage`, `physics`, `grow of …`, `burn`, `ignition`, `fade`, `form`, `spread`, `redstone`, `piston extend`, `pressure plate`, `sign change`, `harvest of …` |
 | Items | `drop of …`, `pickup of …`, `craft of …`, `preparing craft of …`, `enchant`, `anvil prepare`, `item damage`, `item mend`, `smelt of …`, `brewing complete` |
-| Inventar | `inventory open`, `inventory close`, `inventory click`, `inventory drag`, `inventory item move`, `inventory slot change` |
+| Inventory | `inventory open`, `inventory close`, `inventory click`, `inventory drag`, `inventory item move`, `inventory slot change` |
 | Entities | `spawn of …`, `death of …`, `damage of … by …`, `heal of …`, `target`, `tame`, `breed`, `transform`, `shoot`, `projectile hit`, `teleport`, `mount`, `dismount`, `leash`, `entity potion effect` |
-| Welt und Server | `load`, `unload`, `server start`, `server list ping`, `weather change`, `chunk load`, `chunk generate`, `world load`, `portal`, `explode`, `lightning strike`, `loot generate` |
-| Zeit | `every 10 seconds`, `at 6:00`, `at 20:15 in real time` (alle drei ohne `on`) |
+| World and server | `load`, `unload`, `server start`, `server list ping`, `weather change`, `chunk load`, `chunk generate`, `world load`, `portal`, `explode`, `lightning strike`, `loot generate` |
+| Time | `every 10 seconds`, `at 6:00`, `at 20:15 in real time` (all three without `on`) |
 
-`on join` kommt, wenn der Spieler schon in der Welt ist. Zum Abweisen `on connect` nutzen.
+`on join` fires when the player is already in the world. Use `on connect` to reject players.
 
-## Eingebaute Funktionen
+## Built-in functions
 
-- Rechnen: `round`, `floor`, `ceil`, `abs`, `mod`, `sqrt`, `root`, `log`, `ln`, `exp`, `min`, `max`, `sum`, `mean`, `median`, `product`, `clamp(x, min, max)`, `sin`, `cos`, `tan`, `atan2`, `isNaN`
-- Erzeugen: `location(x, y, z, world, yaw, pitch)`, `vector(x, y, z)`, `world("name")`, `player("name")`, `offlineplayer("name")`, `entity(uuid)`, `uuid("…")`, `date(2026, 1, 31)`, `rgb(r, g, b)`, `quaternion(…)`, `axisAngle(…)`
+- Math: `round`, `floor`, `ceil`, `abs`, `mod`, `sqrt`, `root`, `log`, `ln`, `exp`, `min`, `max`, `sum`, `mean`, `median`, `product`, `clamp(x, min, max)`, `sin`, `cos`, `tan`, `atan2`, `isNaN`
+- Constructors: `location(x, y, z, world, yaw, pitch)`, `vector(x, y, z)`, `world("name")`, `player("name")`, `offlineplayer("name")`, `entity(uuid)`, `uuid("…")`, `date(2026, 1, 31)`, `rgb(r, g, b)`, `quaternion(…)`, `axisAngle(…)`
 - Text: `concat(…)`, `formatNumber(1234.5)`, `toBase(255, 16)`, `fromBase("ff", 16)`
 
-Winkelfunktionen rechnen in Grad. Zufall: `a random integer between 1 and 6`, `a random number between 0 and 1`.
+Trigonometric functions use degrees. Random values: `a random integer between 1 and 6`, `a random number between 0 and 1`.

@@ -1,31 +1,31 @@
 ---
 name: roblox
-description: Roblox-Spiele mit Luau entwickeln, Stand Ende 2026. Laden bei Roblox Studio, Luau-Code, RemoteEvents, DataStores, ModuleScripts, RunContext, TweenService, Humanoid, GUIs, Rojo, Wally, Anti-Exploit, Matchmaking oder Monetarisierung.
+description: Develop Roblox games with Luau, as of late 2026. Load for Roblox Studio, Luau code, RemoteEvents, DataStores, ModuleScripts, RunContext, TweenService, Humanoid, GUIs, Rojo, Wally, anti-exploit, matchmaking or monetization.
 ---
 
-# Roblox und Luau
+# Roblox and Luau
 
-Doku: https://create.roblox.com/docs, Sprache: https://luau.org
+Docs: https://create.roblox.com/docs, language: https://luau.org
 
-## Grundsätze
+## Principles
 
-1. **Der Server entscheidet.** Der Client gehört dem Spieler und kann alles fälschen.
-2. **`task` statt alter Globals:** `task.wait`, `task.spawn`, `task.delay`, `task.defer`. `wait`, `spawn` und `delay` sind veraltet.
-3. **Typen einschalten:** `--!strict` in die erste Zeile.
-4. **Wenige Skripte, viele Module:** ein Einstieg für den Server, einer für den Client.
+1. **The server decides.** The client belongs to the player and can fake anything.
+2. **`task` instead of the old globals:** `task.wait`, `task.spawn`, `task.delay`, `task.defer`. `wait`, `spawn` and `delay` are deprecated.
+3. **Turn on types:** `--!strict` on the first line.
+4. **Few scripts, many modules:** one entry point for the server, one for the client.
 
-## Aufbau
+## Structure
 
-| Ort | Inhalt | Sichtbar für |
+| Location | Contents | Visible to |
 |---|---|---|
-| `ServerScriptService` | Server-Skript und Server-Module | Server |
-| `ServerStorage` | Vorlagen, Karten | Server |
-| `ReplicatedStorage` | gemeinsame Module, Remotes, Client-Skript mit `RunContext = Client` | beide |
-| `StarterGui` | Oberflächen, werden in `PlayerGui` kopiert | Client |
-| `StarterPlayerScripts` | Alternative für Client-Skripte | Client |
-| `Workspace` | sichtbare Welt | beide |
+| `ServerScriptService` | server script and server modules | server |
+| `ServerStorage` | templates, maps | server |
+| `ReplicatedStorage` | shared modules, remotes, client script with `RunContext = Client` | both |
+| `StarterGui` | user interfaces, copied into `PlayerGui` | client |
+| `StarterPlayerScripts` | alternative for client scripts | client |
+| `Workspace` | visible world | both |
 
-Alles in `ReplicatedStorage` kann ein Angreifer lesen. Geheimes gehört in `ServerStorage` oder `ServerScriptService`.
+An attacker can read everything in `ReplicatedStorage`. Secrets belong in `ServerStorage` or `ServerScriptService`.
 
 ```luau
 --!strict
@@ -59,7 +59,7 @@ export type Item = {
 type Result<T> = { ok: true, value: T } | { ok: false, error: string }
 
 local function find(items: { Item }, id: string): Item?
-	for _, item in items do -- pairs/ipairs sind unnötig
+	for _, item in items do -- pairs/ipairs are unnecessary
 		if item.id == id then
 			return item
 		end
@@ -68,20 +68,20 @@ local function find(items: { Item }, id: string): Item?
 end
 
 local function describe(item: Item): string
-	local label = if item.price > 100 then "teuer" else "günstig"
-	return `{item.id} kostet {item.price} ({label})`
+	local label = if item.price > 100 then "expensive" else "cheap"
+	return `{item.id} costs {item.price} ({label})`
 end
 
 local total = 0
 total += 5
 ```
 
-- Neu in der Sprache: `const NAME = 5` für unveränderliche Bindungen, `if local x = f() then`, `export function` in Modulen, nur lesbare Felder `{ read name: string }`. `const` ist in der Roblox-Doku beschrieben. Bei den übrigen in Studio kurz testen, ob sie schon freigeschaltet sind.
-- Tabellen: `table.clone` (flach), `table.freeze`, `table.find`, `table.insert`, `#liste`. Eine Liste hat keine Lücken.
-- Fehler abfangen: `local ok, result = pcall(function() return risky() end)`.
-- `==` vergleicht Tabellen nach Identität, nicht nach Inhalt.
+- New in the language: `const NAME = 5` for immutable bindings, `if local x = f() then`, `export function` in modules, read-only fields `{ read name: string }`. `const` is described in the Roblox docs. For the others, quickly test in Studio whether they are enabled yet.
+- Tables: `table.clone` (shallow), `table.freeze`, `table.find`, `table.insert`, `#list`. A list has no gaps.
+- Catch errors: `local ok, result = pcall(function() return risky() end)`.
+- `==` compares tables by identity, not by content.
 
-### Klassen
+### Classes
 
 ```luau
 local Counter = {}
@@ -100,7 +100,7 @@ end
 return Counter
 ```
 
-## Client und Server
+## Client and server
 
 ```luau
 -- Server
@@ -126,18 +126,18 @@ game:GetService("Players").PlayerRemoving:Connect(function(player)
 end)
 ```
 
-Jedes Remote prüft: **Typ, Bereich, Besitz, Entfernung, Häufigkeit**. Der Client schickt Absichten („kaufe X“), nie Ergebnisse („ich habe 500 Münzen“).
+Every remote checks: **type, range, ownership, distance, frequency**. The client sends intentions ("buy X"), never results ("I have 500 coins").
 
-- Zahlen auf NaN prüfen: `n ~= n`. NaN rutscht durch `<` und `>`.
-- `RemoteFunction` nur vom Client zum Server. `InvokeClient` kann den Server für immer warten lassen.
-- `UnreliableRemoteEvent` für häufige, verzichtbare Daten wie Effekte.
-- `Instance`-Argumente können `nil` oder fremde Objekte sein.
-- Teile, deren **Network Owner** der Client ist, kann er frei bewegen. Wichtige Teile mit `part:SetNetworkOwner(nil)` beim Server halten.
-- Neu: `Workspace.AuthorityMode = Server` lässt den Server Bewegung und Physik bestimmen, der Client sagt nur vorher. Simulationscode läuft dann in `RunService:BindToSimulation`. Der Modus schaltet weitere Einstellungen um (Streaming, Deferred Signals, feste Simulation), deshalb am Projektanfang entscheiden.
+- Check numbers for NaN: `n ~= n`. NaN slips through `<` and `>`.
+- `RemoteFunction` only from client to server. `InvokeClient` can leave the server waiting forever.
+- `UnreliableRemoteEvent` for frequent, expendable data such as effects.
+- `Instance` arguments can be `nil` or unrelated objects.
+- Parts whose **network owner** is the client can be moved freely by it. Keep important parts on the server with `part:SetNetworkOwner(nil)`.
+- New: `Workspace.AuthorityMode = Server` lets the server determine movement and physics, the client only predicts. Simulation code then runs in `RunService:BindToSimulation`. The mode switches other settings too (streaming, deferred signals, fixed simulation), so decide at the start of the project.
 
-Bei **Deferred Signals** laufen Handler erst am Ende des Abschnitts. Nicht darauf bauen, dass ein Handler sofort nach `:Fire()` fertig ist.
+With **deferred signals**, handlers only run at the end of the current phase. Do not rely on a handler being finished right after `:Fire()`.
 
-## Daten speichern
+## Saving data
 
 ```luau
 --!strict
@@ -166,7 +166,7 @@ local function load(player: Player)
 		return store:GetAsync(`player_{player.UserId}`)
 	end)
 	if not ok then
-		player:Kick("Daten konnten nicht geladen werden. Bitte später erneut versuchen.")
+		player:Kick("Your data could not be loaded. Please try again later.")
 		return
 	end
 	sessions[player] = (result or { coins = 0 }) :: Data
@@ -207,29 +207,29 @@ game:BindToClose(function()
 end)
 ```
 
-- **Schlägt das Laden fehl, nie mit Startwerten weiterspielen**: sonst überschreibt das Speichern den echten Stand.
-- Zwei Server können denselben Spieler kurz gleichzeitig haben. Für ernsthafte Spiele eine Bibliothek mit Sitzungssperre nehmen, z. B. ProfileStore.
-- Zusätzlich alle paar Minuten speichern, pro Spieler zeitlich versetzt.
-- `UserId` als Schlüssel, nie den Namen. Bei Änderungen am Aufbau eine Versionsnummer mitspeichern.
+- **If loading fails, never continue with default values**: otherwise saving overwrites the real data.
+- Two servers can briefly have the same player at the same time. For serious games use a library with session locking, e.g. ProfileStore.
+- Also save every few minutes, staggered per player.
+- Use `UserId` as the key, never the name. Store a version number alongside the data for changes to its structure.
 
-| Grenze | Wert |
+| Limit | Value |
 |---|---|
-| Name, Schlüssel, Scope | je 50 Zeichen |
-| Wert pro Schlüssel | 4.194.304 Zeichen |
-| Lesen pro Minute (ganzes Spiel) | 300 + 40 je Spieler |
-| Schreiben pro Minute (ganzes Spiel) | 300 + 20 je Spieler |
-| Durchsatz je Schlüssel | 25 MB lesen, 4 MB schreiben pro Minute |
-| Speicher | 500 MB + 1 MB je Spieler, der je da war |
+| Name, key, scope | 50 characters each |
+| Value per key | 4,194,304 characters |
+| Reads per minute (whole game) | 300 + 40 per player |
+| Writes per minute (whole game) | 300 + 20 per player |
+| Throughput per key | 25 MB read, 4 MB write per minute |
+| Storage | 500 MB + 1 MB per player who has ever joined |
 
-`UpdateAsync` zählt als Lesen **und** Schreiben. Kurzlebiges wie Warteschlangen gehört in `MemoryStoreService`, Nachrichten zwischen Servern in `MessagingService`. Bestenlisten: `GetOrderedDataStore`, nur ganze Zahlen.
+`UpdateAsync` counts as a read **and** a write. Short-lived data such as queues belongs in `MemoryStoreService`, messages between servers in `MessagingService`. Leaderboards: `GetOrderedDataStore`, integers only.
 
-## Verkauf
+## Sales
 
-- Developer Products werden **nur** in `MarketplaceService.ProcessReceipt` gutgeschrieben. Kauf mit `PurchaseId` speichern und erst nach erfolgreichem Speichern `PurchaseGranted` zurückgeben, sonst `NotProcessedYet`.
-- `ProcessReceipt` darf nur an einer Stelle gesetzt werden.
-- Game Passes: `UserOwnsGamePassAsync` auf dem Server, in `pcall`.
+- Developer products are granted **only** in `MarketplaceService.ProcessReceipt`. Save the purchase with its `PurchaseId` and return `PurchaseGranted` only after saving succeeds, otherwise `NotProcessedYet`.
+- `ProcessReceipt` may only be set in one place.
+- Game passes: `UserOwnsGamePassAsync` on the server, in `pcall`.
 
-## Welt, Bewegung, Oberfläche
+## World, movement, UI
 
 ```luau
 local TweenService = game:GetService("TweenService")
@@ -241,29 +241,29 @@ params.FilterDescendantsInstances = { character }
 local hit = workspace:Raycast(origin, direction.Unit * 100, params)
 ```
 
-- Ganze Modelle mit `model:PivotTo(cframe)` bewegen.
-- `workspace:GetPartBoundsInBox` und `Raycast` sind verlässlicher als `Touched`. Bei `Touched` den Spieler über `Players:GetPlayerFromCharacter(hit.Parent)` finden und einen Cooldown setzen.
-- Eingaben: Input Action System (`InputAction`, `InputBinding`) für Tastatur, Gamepad und Touch zugleich.
-- Mit **StreamingEnabled** fehlen beim Client ferne Teile. Im Client `WaitForChild` mit Zeitgrenze oder `CollectionService`-Tags verwenden, statt Pfade fest anzunehmen.
-- UI-Größen mit `Scale` und `UIAspectRatioConstraint`, `UIListLayout` zum Anordnen. Auf Handygrößen testen.
-- Text von Spielern immer mit `TextService:FilterStringAsync` filtern, bevor andere ihn sehen. Das ist Pflicht.
+- Move whole models with `model:PivotTo(cframe)`.
+- `workspace:GetPartBoundsInBox` and `Raycast` are more reliable than `Touched`. With `Touched`, find the player via `Players:GetPlayerFromCharacter(hit.Parent)` and add a cooldown.
+- Input: Input Action System (`InputAction`, `InputBinding`) for keyboard, gamepad and touch at once.
+- With **StreamingEnabled**, distant parts are missing on the client. On the client, use `WaitForChild` with a timeout or `CollectionService` tags instead of assuming fixed paths.
+- UI sizes with `Scale` and `UIAspectRatioConstraint`, `UIListLayout` for arranging. Test on phone sizes.
+- Always filter player text with `TextService:FilterStringAsync` before others see it. This is mandatory.
 
-## Leistung und Aufräumen
+## Performance and cleanup
 
-- Verbindungen lösen: `connection:Disconnect()` oder Objekt mit `:Destroy()` entfernen. Spielerbezogene Tabellen in `PlayerRemoving` leeren.
-- Kein `while true do task.wait() end` für etwas, das ein Event oder `GetPropertyChangedSignal` meldet.
-- Alle Eigenschaften setzen, `Parent` zuletzt.
-- Vor dem Optimieren mit dem MicroProfiler (Strg+F6) messen. Rechenlast: `--!native` oder Parallel Luau mit Actors.
+- Release connections: `connection:Disconnect()` or remove the object with `:Destroy()`. Clear per-player tables in `PlayerRemoving`.
+- No `while true do task.wait() end` for something that an event or `GetPropertyChangedSignal` reports.
+- Set all properties first, `Parent` last.
+- Measure with the MicroProfiler (Ctrl+F6) before optimizing. For heavy computation: `--!native` or Parallel Luau with Actors.
 
-## Entwickeln außerhalb von Studio
+## Developing outside Studio
 
-| Werkzeug | Zweck |
+| Tool | Purpose |
 |---|---|
-| Rojo 7.7 | Dateien mit Studio abgleichen, `rojo serve` |
-| Rokit | Werkzeugversionen pro Projekt |
-| Wally | Pakete |
-| StyLua, Selene | Formatieren, Prüfen |
-| Lune, Lute | Luau außerhalb von Roblox ausführen |
+| Rojo 7.7 | sync files with Studio, `rojo serve` |
+| Rokit | tool versions per project |
+| Wally | packages |
+| StyLua, Selene | formatting, linting |
+| Lune, Lute | run Luau outside Roblox |
 
 `default.project.json`:
 
@@ -279,4 +279,4 @@ local hit = workspace:Raycast(origin, direction.Unit * 100, params)
 }
 ```
 
-Dateinamen: `x.server.luau` wird ein Script, `x.client.luau` ein LocalScript, `x.luau` ein ModuleScript, `init.luau` macht aus dem Ordner selbst ein Modul.
+File names: `x.server.luau` becomes a Script, `x.client.luau` a LocalScript, `x.luau` a ModuleScript, `init.luau` turns the folder itself into a module.

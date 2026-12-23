@@ -1,19 +1,19 @@
 ---
 name: nodejs
-description: Server und Werkzeuge mit Node.js 26 und 24 bauen. Laden bei Backend in JavaScript oder TypeScript, package.json, ES-Modulen, Express 5, Fastify, Hono, REST-APIs, node:sqlite, node:test, Umgebungsvariablen, Datenbank mit Drizzle, Anmeldung, Sicherheit, Streams, Docker oder TypeScript ohne Build-Schritt.
+description: Build servers and tools with Node.js 26 and 24. Load for backends in JavaScript or TypeScript, package.json, ES modules, Express 5, Fastify, Hono, REST APIs, node:sqlite, node:test, environment variables, databases with Drizzle, authentication, security, streams, Docker or TypeScript without a build step.
 ---
 
 # Node.js
 
-Stand: **Node 26.15 LTS** („Lithium“). Auch gepflegt: 24 LTS, 22 LTS. Doku: https://nodejs.org/api/
+As of: **Node 26.15 LTS** ("Lithium"). Also maintained: 24 LTS, 22 LTS. Docs: https://nodejs.org/api/
 
-Für Produktion eine LTS-Version nehmen, in `package.json` unter `engines` festhalten.
+Use an LTS version in production and pin it in `package.json` under `engines`.
 
-## Was Node heute selbst kann
+## What Node can do on its own today
 
-| Früher installiert | Eingebaut |
+| Previously installed | Built in |
 |---|---|
-| ts-node, tsx (für einfache Fälle) | `node app.ts` |
+| ts-node, tsx (for simple cases) | `node app.ts` |
 | dotenv | `node --env-file=.env app.ts`, `--env-file-if-exists` |
 | nodemon | `node --watch app.ts` |
 | Jest, Mocha | `node --test` |
@@ -21,19 +21,19 @@ Für Produktion eine LTS-Version nehmen, in `package.json` unter `engines` festh
 | better-sqlite3 | `node:sqlite` |
 | uuid | `crypto.randomUUID()` |
 | glob, rimraf | `fs.glob()`, `fs.rm(path, { recursive: true, force: true })` |
-| chalk | `util.styleText("red", "Fehler")` |
-| yargs (einfach) | `util.parseArgs()` |
-| ws (nur Client) | `WebSocket` |
+| chalk | `util.styleText("red", "Error")` |
+| yargs (simple) | `util.parseArgs()` |
+| ws (client only) | `WebSocket` |
 
-## TypeScript ohne Build
+## TypeScript without a build
 
-Node entfernt die Typen beim Start, **prüft sie aber nicht**. Prüfen übernimmt `tsc --noEmit`.
+Node strips the types at startup but **does not check them**. Checking is done by `tsc --noEmit`.
 
-- Endung angeben: `import { db } from "./db.ts"`.
-- Typen mit `import type` importieren.
-- Nicht erlaubt: `enum`, `namespace` mit Code, Parameter-Eigenschaften (`constructor(private x)`). `erasableSyntaxOnly` meldet sie. Der Schalter `--experimental-transform-types` ist in 26 entfernt.
-- `tsconfig.json` wird nicht gelesen, `paths` wirken also nicht. Stattdessen `imports` in `package.json`.
-- Kein `.tsx`. Dafür oder für volle Unterstützung: `tsx` oder ein Bundler.
+- Include the extension: `import { db } from "./db.ts"`.
+- Import types with `import type`.
+- Not allowed: `enum`, `namespace` with code, parameter properties (`constructor(private x)`). `erasableSyntaxOnly` reports them. The `--experimental-transform-types` flag has been removed in 26.
+- `tsconfig.json` is not read, so `paths` have no effect. Use `imports` in `package.json` instead.
+- No `.tsx`. For that, or for full support: `tsx` or a bundler.
 
 ```json
 {
@@ -50,22 +50,22 @@ Node entfernt die Typen beim Start, **prüft sie aber nicht**. Prüfen übernimm
 }
 ```
 
-Passende `tsconfig.json` im Skill `typescript`.
+A matching `tsconfig.json` is in the `typescript` skill.
 
-## Module
+## Modules
 
-- `"type": "module"` und `import`. `__dirname` heißt `import.meta.dirname`.
-- Eingebaute Module mit `node:` schreiben: `import { readFile } from "node:fs/promises"`.
-- `await` geht auf oberster Ebene.
-- CommonJS-Pakete lassen sich normal importieren. `require()` kann inzwischen auch ES-Module laden, wenn sie kein `await` auf oberster Ebene haben.
+- `"type": "module"` and `import`. `__dirname` is now `import.meta.dirname`.
+- Write built-in modules with `node:`: `import { readFile } from "node:fs/promises"`.
+- `await` works at the top level.
+- CommonJS packages can be imported normally. `require()` can now also load ES modules if they have no top-level `await`.
 
-## Welches Framework?
+## Which framework?
 
-| Wahl | Wann |
+| Choice | When |
 |---|---|
-| **Hono 5** | neu, klein, läuft auch auf Cloudflare, Bun, Deno |
-| **Fastify 5** | große API auf Node, schnelle Prüfung mit Schema |
-| **Express 5** | vorhandene Projekte, viele Anleitungen |
+| **Hono 5** | new, small, also runs on Cloudflare, Bun, Deno |
+| **Fastify 5** | large API on Node, fast schema validation |
+| **Express 5** | existing projects, many tutorials |
 
 ### Hono
 
@@ -80,7 +80,7 @@ const app = new Hono();
 
 app.get("/todos/:id", async (c) => {
   const todo = await findTodo(c.req.param("id"));
-  if (!todo) throw new HTTPException(404, { message: "Nicht gefunden" });
+  if (!todo) throw new HTTPException(404, { message: "Not found" });
   return c.json(todo);
 });
 
@@ -92,7 +92,7 @@ app.post("/todos", zValidator("json", z.object({ title: z.string().min(1) })), a
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
   console.error(error);
-  return c.json({ error: "Interner Fehler" }, 500);
+  return c.json({ error: "Internal error" }, 500);
 });
 
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000) });
@@ -107,9 +107,9 @@ const app = express();
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/todos/:id", async (req, res) => {
-  const todo = await findTodo(req.params.id); // Fehler gehen von selbst an den Fehler-Handler
+  const todo = await findTodo(req.params.id); // errors go to the error handler automatically
   if (!todo) {
-    res.status(404).json({ error: "Nicht gefunden" });
+    res.status(404).json({ error: "Not found" });
     return;
   }
   res.json(todo);
@@ -117,18 +117,18 @@ app.get("/todos/:id", async (req, res) => {
 
 const onError: ErrorRequestHandler = (error, _req, res, _next) => {
   console.error(error);
-  res.status(500).json({ error: "Interner Fehler" });
+  res.status(500).json({ error: "Internal error" });
 };
-app.use(onError); // zuletzt, mit genau vier Parametern
+app.use(onError); // last, with exactly four parameters
 ```
 
-Unterschiede zu Express 4: Fehler in `async`-Handlern werden gefangen, Platzhalter brauchen Namen (`/*splat` statt `*`), freiwillige Teile `/{:lang}` statt `/:lang?`, `req.query` ist nur lesbar, `req.body` ist ohne Parser `undefined`, `res.json(obj, status)` gibt es nicht mehr.
+Differences from Express 4: errors in `async` handlers are caught, wildcards need names (`/*splat` instead of `*`), optional parts are `/{:lang}` instead of `/:lang?`, `req.query` is read-only, `req.body` is `undefined` without a parser, `res.json(obj, status)` no longer exists.
 
 ### Fastify 5
 
-Schemas müssen vollständige JSON-Schemas sein (`type: "object"`, `properties`). `listen({ port, host: "0.0.0.0" })` verlangt ein Objekt.
+Schemas must be complete JSON Schemas (`type: "object"`, `properties`). `listen({ port, host: "0.0.0.0" })` requires an object.
 
-## Konfiguration prüfen
+## Validating configuration
 
 ```ts
 import * as z from "zod";
@@ -142,12 +142,12 @@ export const env = z
   .parse(process.env);
 ```
 
-So bricht der Start sofort mit klarer Meldung ab. `.env` nie einchecken, `.env.example` schon.
+This way startup aborts immediately with a clear message. Never commit `.env`, but do commit `.env.example`.
 
-## Datenbank
+## Database
 
 ```ts
-import { DatabaseSync } from "node:sqlite"; // ab Node 26 heißt die Klasse Database
+import { DatabaseSync } from "node:sqlite"; // renamed to Database in Node 26.11, the old name still works
 
 const db = new DatabaseSync("app.db");
 db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
@@ -155,7 +155,7 @@ const byId = db.prepare("SELECT id, title FROM todos WHERE id = ?");
 const todo = byId.get(id);
 ```
 
-`node:sqlite` arbeitet synchron: gut für kleine Dienste und Werkzeuge. Sonst PostgreSQL, z. B. mit Drizzle:
+`node:sqlite` is synchronous: good for small services and tools. Otherwise PostgreSQL, e.g. with Drizzle:
 
 ```ts
 import { eq } from "drizzle-orm";
@@ -170,10 +170,10 @@ export const todos = pgTable("todos", {
 
 const db = drizzle(process.env.DATABASE_URL!);
 const rows = await db.select().from(todos).where(eq(todos.id, 1));
-await db.insert(todos).values({ title: "Einkaufen" }).returning();
+await db.insert(todos).values({ title: "Buy groceries" }).returning();
 ```
 
-Migrationen: `npx drizzle-kit generate`, dann `npx drizzle-kit migrate`. SQL nie aus Text zusammensetzen, immer Platzhalter.
+Migrations: `npx drizzle-kit generate`, then `npx drizzle-kit migrate`. Never build SQL from strings, always use placeholders.
 
 ## Tests
 
@@ -182,11 +182,11 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 
 describe("total", () => {
-  it("rechnet Rabatt ab", () => {
+  it("applies the discount", () => {
     assert.equal(total([{ price: 100 }], 0.1), 90);
   });
 
-  it("ruft den Versand einmal auf", async () => {
+  it("calls send once", async () => {
     const send = mock.fn(async () => {});
     await notify(send);
     assert.equal(send.mock.callCount(), 1);
@@ -194,28 +194,28 @@ describe("total", () => {
 });
 ```
 
-`node --test --watch`, Abdeckung mit `--experimental-test-coverage`. Bei Vite-Projekten Vitest nehmen.
+`node --test --watch`, coverage with `--experimental-test-coverage`. Use Vitest for Vite projects.
 
-## Nebenläufigkeit
+## Concurrency
 
-- Unabhängiges gleichzeitig: `await Promise.all([a(), b()])`. `await` in einer Schleife ist nacheinander.
-- Viele Aufgaben begrenzen, z. B. mit `p-limit`.
-- Der Event Loop darf nicht blockieren: keine `…Sync`-Aufrufe in Anfragen, schwere Rechnung in `worker_threads`.
-- Zeitgrenze für alles nach außen: `fetch(url, { signal: AbortSignal.timeout(5000) })`.
-- Große Dateien als Stream: `await pipeline(source, transform, target)` aus `node:stream/promises`. Nie `.pipe()` ohne Fehlerbehandlung.
+- Run independent work concurrently: `await Promise.all([a(), b()])`. `await` in a loop is sequential.
+- Limit large numbers of tasks, e.g. with `p-limit`.
+- The event loop must not block: no `…Sync` calls in requests, heavy computation in `worker_threads`.
+- Timeout for every outgoing call: `fetch(url, { signal: AbortSignal.timeout(5000) })`.
+- Large files as a stream: `await pipeline(source, transform, target)` from `node:stream/promises`. Never `.pipe()` without error handling.
 
-## Sicherheit
+## Security
 
-- Alle Eingaben mit Schema prüfen, Größe begrenzen.
-- Passwörter mit Argon2id oder `crypto.scrypt`, nie mit SHA-256.
-- Sitzung als Cookie mit `HttpOnly`, `Secure`, `SameSite=Lax`. Fertige Lösung: Better Auth.
-- Berechtigung je Datensatz prüfen: Gehört dieser Eintrag dem angemeldeten Nutzer?
-- Anfragen begrenzen (Rate Limit), CORS nur für bekannte Herkunft, Sicherheits-Header (`helmet`, bei Hono `secureHeaders()`).
-- Dateipfade aus Eingaben mit `path.resolve` bilden und prüfen, dass sie im erlaubten Ordner liegen.
-- Rechte einschränken: `node --permission --allow-fs-read=./data --allow-net app.ts`.
-- Abhängigkeiten: Lockfile einchecken, in CI `npm ci`, regelmäßig `npm audit`.
+- Validate all input with a schema, limit its size.
+- Passwords with Argon2id or `crypto.scrypt`, never with SHA-256.
+- Session as a cookie with `HttpOnly`, `Secure`, `SameSite=Lax`. Ready-made solution: Better Auth.
+- Check authorization per record: does this entry belong to the logged-in user?
+- Limit requests (rate limit), CORS only for known origins, security headers (`helmet`, in Hono `secureHeaders()`).
+- Build file paths from input with `path.resolve` and check that they are inside the allowed folder.
+- Restrict permissions: `node --permission --allow-fs-read=./data --allow-net app.ts`.
+- Dependencies: commit the lockfile, use `npm ci` in CI, run `npm audit` regularly.
 
-## Betrieb
+## Operations
 
 ```ts
 const server = serve({ fetch: app.fetch, port: env.PORT });
@@ -239,6 +239,6 @@ USER node
 CMD ["node", "src/server.ts"]
 ```
 
-- `CMD` mit `node` direkt, nicht mit `npm start`: sonst kommen Stoppsignale nicht an.
-- Protokolle als JSON auf die Konsole, z. B. mit `pino`.
-- Nach `uncaughtException` sauber beenden und neu starten lassen, nicht weiterlaufen.
+- `CMD` with `node` directly, not with `npm start`: otherwise stop signals do not arrive.
+- Logs as JSON to the console, e.g. with `pino`.
+- After `uncaughtException`, shut down cleanly and let the process be restarted, do not keep running.

@@ -1,6 +1,6 @@
 # CSS
 
-## Aufbau einer Datei
+## Structure of a file
 
 ```css
 @layer reset, base, components, utilities;
@@ -29,10 +29,10 @@
 }
 ```
 
-- Spätere Ebenen gewinnen immer, egal wie genau der Selektor ist. CSS ohne Ebene schlägt alle Ebenen. Damit entfällt `!important`.
-- Umschalter für den Dark Mode: `document.documentElement.style.colorScheme = "dark"`. Alle `light-dark()`-Farben folgen.
+- Later layers always win, no matter how specific the selector is. CSS outside any layer beats all layers. This removes the need for `!important`.
+- Dark mode toggle: `document.documentElement.style.colorScheme = "dark"`. All `light-dark()` colors follow.
 
-## Verschachtelung
+## Nesting
 
 ```css
 .card {
@@ -48,34 +48,34 @@
 ## Layout
 
 ```css
-/* Karten, die sich selbst umbrechen */
+/* cards that wrap on their own */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: var(--space);
 }
 
-/* gleiche Zeilen über Karten hinweg */
+/* aligned rows across cards */
 .grid > article { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 
-/* Seitenbreite */
+/* page width */
 .wrap { inline-size: min(100% - 2rem, 70rem); margin-inline: auto; }
 
-/* Seite mit Fußzeile unten */
+/* page with the footer at the bottom */
 body { display: grid; grid-template-rows: auto 1fr auto; }
 ```
 
-| Aufgabe | Mittel |
+| Task | Tool |
 |---|---|
-| eine Richtung | Flexbox mit `gap` |
-| zwei Richtungen | Grid |
-| mittig | `display: grid; place-items: center` |
-| Verhältnis | `aspect-ratio: 16 / 9; object-fit: cover` |
-| bleibt oben kleben | `position: sticky; top: 0`, scheitert an `overflow: hidden` beim Elternteil |
+| one direction | Flexbox with `gap` |
+| two directions | Grid |
+| centered | `display: grid; place-items: center` |
+| aspect ratio | `aspect-ratio: 16 / 9; object-fit: cover` |
+| sticks to the top | `position: sticky; top: 0`, fails if the parent has `overflow: hidden` |
 
-Läuft ein Flex- oder Grid-Kind über, hilft `min-inline-size: 0`.
+If a flex or grid child overflows, `min-inline-size: 0` helps.
 
-## Anpassen an Platz
+## Adapting to available space
 
 ```css
 .sidebar { container: sidebar / inline-size; }
@@ -87,7 +87,7 @@ Läuft ein Flex- oder Grid-Kind über, hilft `min-inline-size: 0`.
 h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3rem); }
 ```
 
-Bausteine nach ihrem **Container** ausrichten, nur die Seite nach dem Fenster. Ein Element kann nicht sich selbst abfragen, nur seine Nachfahren. Im Handy `dvh` statt `vh`. Schriftgrößen immer mit `rem`-Anteil, damit Zoomen wirkt.
+Size components by their **container**, and only the page by the window. An element cannot query itself, only its descendants can. On phones use `dvh` instead of `vh`. Always include a `rem` part in font sizes so that zooming works.
 
 ## Anchor Positioning
 
@@ -102,12 +102,12 @@ Bausteine nach ihrem **Container** ausrichten, nur die Seite nach dem Fenster. E
 }
 ```
 
-Bei `popover` mit `popovertarget` ist der Knopf von selbst der Anker.
+With `popover` and `popovertarget`, the button is the anchor automatically.
 
 ## Animation
 
 ```css
-/* Ein- und Ausblenden eines Popovers */
+/* fade a popover in and out */
 [popover] {
   opacity: 0;
   transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete;
@@ -115,7 +115,7 @@ Bei `popover` mit `popovertarget` ist der Knopf von selbst der Anker.
 [popover]:popover-open { opacity: 1; }
 @starting-style { [popover]:popover-open { opacity: 0; } }
 
-/* beim Hineinscrollen */
+/* when scrolled into view */
 @supports (animation-timeline: view()) {
   .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
 }
@@ -126,14 +126,14 @@ Bei `popover` mit `popovertarget` ist der Knopf von selbst der Anker.
 }
 ```
 
-- Flüssig sind `transform`, `translate`, `scale`, `rotate`, `opacity`. `width`, `height`, `top` lösen Neuberechnung aus.
-- Aufklappen auf Inhaltshöhe überall: `grid-template-rows: 0fr` nach `1fr`, Kind mit `overflow: hidden`.
+- `transform`, `translate`, `scale`, `rotate` and `opacity` animate smoothly. `width`, `height` and `top` trigger layout recalculation.
+- Expanding to content height, works everywhere: `grid-template-rows: 0fr` to `1fr`, child with `overflow: hidden`.
 
 ### View Transitions
 
 ```css
-@view-transition { navigation: auto; } /* zwischen Seiten derselben Domain */
-.hero { view-transition-name: hero; }  /* Name muss auf der Seite eindeutig sein */
+@view-transition { navigation: auto; } /* between pages of the same domain */
+.hero { view-transition-name: hero; }  /* name must be unique on the page */
 ```
 
 ```js
@@ -141,20 +141,20 @@ if (document.startViewTransition) document.startViewTransition(() => update());
 else update();
 ```
 
-## Selektoren
+## Selectors
 
-- `:is(h1, h2)` übernimmt die höchste Genauigkeit, `:where(h1, h2)` hat keine.
+- `:is(h1, h2)` takes the highest specificity in its list, `:where(h1, h2)` has none.
 - `:has()`: `form:has(:user-invalid)`, `li:has(+ li:hover)`.
 - `:nth-child(2 of .active)`, `:not(.a, .b)`, `:focus-within`.
 
-## Logische Eigenschaften
+## Logical properties
 
-`margin-inline`, `padding-block`, `inset-inline-start`, `inline-size` statt `left`, `right`, `width`. Das Layout passt dann auch bei Schrift von rechts nach links.
+`margin-inline`, `padding-block`, `inset-inline-start`, `inline-size` instead of `left`, `right`, `width`. The layout then also works for right-to-left scripts.
 
 ## Tailwind CSS 4
 
-- Einrichtung ohne Konfigurationsdatei: `npm i tailwindcss @tailwindcss/vite`, Plugin in Vite eintragen, in CSS `@import "tailwindcss";`.
-- Eigene Werte in CSS: `@theme { --color-brand: oklch(0.6 0.18 255); }` ergibt `bg-brand`, `text-brand`.
-- Eigene Klasse: `@utility card { … }`. Alte Konfiguration einbinden: `@config "./tailwind.config.js"`.
-- Umbenannt seit v3: `shadow-sm` → `shadow-xs`, `rounded-sm` → `rounded-xs`, `outline-none` → `outline-hidden`, `!flex` → `flex!`, `bg-opacity-50` → `bg-black/50`.
-- Klassennamen nie zusammensetzen (`"text-" + color`): Tailwind findet nur ganze Namen im Quelltext.
+- Setup without a config file: `npm i tailwindcss @tailwindcss/vite`, add the plugin to Vite, and put `@import "tailwindcss";` in your CSS.
+- Custom values in CSS: `@theme { --color-brand: oklch(0.6 0.18 255); }` gives you `bg-brand`, `text-brand`.
+- Custom class: `@utility card { … }`. Include an old config: `@config "./tailwind.config.js"`.
+- Renamed since v3: `shadow-sm` → `shadow-xs`, `rounded-sm` → `rounded-xs`, `outline-none` → `outline-hidden`, `!flex` → `flex!`, `bg-opacity-50` → `bg-black/50`.
+- Never build class names from parts (`"text-" + color`): Tailwind only finds complete names in the source code.

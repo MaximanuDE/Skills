@@ -1,48 +1,48 @@
-# SkBee: Text, Dialoge, Fastboard, Scoreboard
+# SkBee: Text, Dialogs, Fastboard, Scoreboard
 
-## Text-Komponenten
+## Text components
 
-Für einfache farbige Texte reicht Skript selbst. SkBee braucht man, wenn eine Komponente als Objekt bearbeitet wird: Hover mit Item, Callbacks, Übersetzungen, Tastennamen.
+For simple colored text, Skript itself is enough. SkBee is needed when a component is edited as an object: hover with an item, callbacks, translations, key names.
 
 ```
 set {_t} to mini message from "<gold>[Teleport]"
-add hover event showing "<gray>Klicken" to {_t}
+add hover event showing "<gray>Click" to {_t}
 add click event to run command "/spawn" to {_t}
 send component {_t} to player
 
-set {_t} to text component from "Item zeigen"
+set {_t} to text component from "Show item"
 set hover event of {_t} to hover event showing player's tool
 ```
 
-- In `mini message from "…"` wird `#` verdoppelt: `"<##ff8800>Orange"`.
-- Weitere Quellen: `translate component of player's tool`, `keybind component of "key.jump"`, `json component from "…"`.
-- Klick-Aktionen: `click event to run command "/x"`, `to suggest command "/x "`, `to open url "https://…"`, `to copy "x" to clipboard`.
-- Zusammenfügen: `merge components {_m::*} joined with mini message from "<gray>, "`.
-- Platzhalter sicher einsetzen: `mini message from "Hallo <name>" with resolver("name", {_t})`. So kann Spielertext keine Tags einschleusen.
+- In `mini message from "…"`, `#` is doubled: `"<##ff8800>Orange"`.
+- Other sources: `translate component of player's tool`, `keybind component of "key.jump"`, `json component from "…"`.
+- Click actions: `click event to run command "/x"`, `to suggest command "/x "`, `to open url "https://…"`, `to copy "x" to clipboard`.
+- Joining: `merge components {_m::*} joined with mini message from "<gray>, "`.
+- Inserting placeholders safely: `mini message from "Hello <name>" with resolver("name", {_t})`. This way player text cannot inject tags.
 
-Code ausführen, wenn ein Spieler klickt, ohne eigenen Befehl:
+Running code when a player clicks, without a dedicated command:
 
 ```
-set {_t} to mini message from "<green>[Annehmen]"
+set {_t} to mini message from "<green>[Accept]"
 create callback for {_t} with 1 use and with a duration of 30 seconds:
-	send "Angenommen" to player
+	send "Accepted" to player
 send component {_t} to player
 ```
 
-Komponenten an anderen Stellen: `component item name of {_item}`, `component custom name of {_item}`, `component lore of {_item}`, `component entity name of {_e}`, `component player list header of player`, `component join message`, `send actionbar component {_t} to player`, `send title component {_a} with subtitle {_b} to player for 3 seconds`.
+Components in other places: `component item name of {_item}`, `component custom name of {_item}`, `component lore of {_item}`, `component entity name of {_e}`, `component player list header of player`, `component join message`, `send actionbar component {_t} to player`, `send title component {_a} with subtitle {_b} to player for 3 seconds`.
 
-## Dialoge (Minecraft 1.21.6+)
+## Dialogs (Minecraft 1.21.6+)
 
-Echte Eingabefenster, ersetzen Ambosse, Schilder und Chat-Abfragen. Vier Arten:
+Real input windows that replace anvils, signs and chat prompts. Four kinds:
 
-| Befehl | Zweck | Knöpfe |
+| Command | Purpose | Buttons |
 |---|---|---|
-| `open notice dialog to player:` | Hinweis | `action:` (einer, Vorgabe „OK“) |
-| `open confirmation dialog to player:` | Ja/Nein | `actions:` mit genau zwei |
-| `open multi action dialog to player:` | Formular oder Menü | `actions:` beliebig, `columns`, `exit_action:` |
-| `open dialog list dialog to player:` | Liste anderer Dialoge | `dialogs`, `button_width`, `columns`, `exit_action:` |
+| `open notice dialog to player:` | Notice | `action:` (one, default "OK") |
+| `open confirmation dialog to player:` | Yes/no | `actions:` with exactly two |
+| `open multi action dialog to player:` | Form or menu | `actions:` any number, `columns`, `exit_action:` |
+| `open dialog list dialog to player:` | List of other dialogs | `dialogs`, `button_width`, `columns`, `exit_action:` |
 
-Gemeinsame Einträge: `title` (nötig), `external_title`, `body:`, `inputs:`, `can_close_with_escape`, `after_action` (`"close"`, `"none"`, `"wait_for_response"`).
+Shared entries: `title` (required), `external_title`, `body:`, `inputs:`, `can_close_with_escape`, `after_action` (`"close"`, `"none"`, `"wait_for_response"`).
 
 ```
 command /feedback:
@@ -52,70 +52,70 @@ command /feedback:
 			title: "Feedback"
 			body:
 				add plain message body:
-					contents: mini message from "<gray>Was können wir verbessern?"
+					contents: mini message from "<gray>What can we improve?"
 					width: 250
 			inputs:
 				add text input:
 					key: "message"
-					label: "Nachricht"
+					label: "Message"
 					max_length: 200
 					multiline_max_lines: 5
 					multiline_height: 80
 				add number range input:
 					key: "stars"
-					label: "Sterne"
+					label: "Stars"
 					start: 1
 					end: 5
 					step: 1
 				add boolean input:
 					key: "contact"
-					label: "Darf man dich ansprechen?"
+					label: "May we contact you?"
 					initial: true
 				add single option input:
 					key: "topic"
-					label: "Thema"
+					label: "Topic"
 					options:
 						add options entry:
 							id: "bug"
-							display: "Fehler"
+							display: "Bug"
 							initial: true
 						add options entry:
 							id: "idea"
-							display: "Idee"
+							display: "Idea"
 			actions:
 				add dynamic action button:
-					label: "Absenden"
-					tooltip: "Schickt das Formular ab"
+					label: "Submit"
+					tooltip: "Submits the form"
 					id: "mypack:feedback"
 			exit_action:
 				add static action button:
-					label: "Abbrechen"
+					label: "Cancel"
 
 on custom click:
 	if event-namespacedkey = "mypack:feedback":
 		set {_msg} to string tag "message" of event-nbt
-		send "Danke: %{_msg}%" to player
+		send "Thanks: %{_msg}%" to player
 ```
 
-| Knopf | Wirkung |
+| Button | Effect |
 |---|---|
-| `add static action button:` | `action:` ist ein Klick-Event, z. B. `click event to open url "…"` |
-| `add dynamic action button:` | löst `on custom click` mit `id` und allen Eingaben als NBT aus, `additions` gibt eigenes NBT mit |
-| `add dynamic run command action button:` | `template: "/msg $(name) $(text)"`, Eingaben werden über ihren `key` eingesetzt |
-| `add callback action button:` | `trigger:` direkt darunter |
+| `add static action button:` | `action:` is a click event, e.g. `click event to open url "…"` |
+| `add dynamic action button:` | triggers `on custom click` with the `id` and all inputs as NBT, `additions` passes along custom NBT |
+| `add dynamic run command action button:` | `template: "/msg $(name) $(text)"`, inputs are inserted by their `key` |
+| `add callback action button:` | `trigger:` directly below it |
 
-- Eingaben kommen vom Client: Länge, Zahlenbereich und Rechte in `on custom click` erneut prüfen.
-- `key` darf nur Buchstaben, Ziffern und `_` enthalten.
-- Dialoge, die im Datapack stehen, öffnet `open dialog with id "mypack:rules" to player`. Schließen mit `close dialogs of player`.
-- Vor dem Beitritt zeigen: in `on async player connection configure:` öffnen und dort mit `sleep thread for 1 tick` warten, bis geantwortet wurde.
+- Inputs come from the client: check length, number range and permissions again in `on custom click`.
+- `key` may only contain letters, digits and `_`.
+- Dialogs defined in a datapack are opened with `open dialog with id "mypack:rules" to player`. Close with `close dialogs of player`.
+- Showing one before joining: open it in `on async player connection configure:` and wait there with `sleep thread for 1 tick` until there is an answer.
 
-## Fastboard (Seitenleiste)
+## Fastboard (sidebar)
 
-Flackerfrei und pro Spieler. `scoreboard` statt `fastboard` ist veraltet.
+Flicker-free and per player. `scoreboard` instead of `fastboard` is deprecated.
 
 ```
 function board(p: player):
-	set title of {_p}'s fastboard to "<gold><bold>Mein Server"
+	set title of {_p}'s fastboard to "<gold><bold>My Server"
 	set line 3 of {_p}'s fastboard to "<gray>Coins: <white>%{coins::%uuid of {_p}%}%"
 	set line 2 of {_p}'s fastboard to " "
 	set line 1 of {_p}'s fastboard to "<yellow>play.example.net"
@@ -128,13 +128,13 @@ every 1 second:
 		board(loop-player)
 ```
 
-- Zeilen 1 bis 15. Nur geänderte Zeilen neu setzen spart Pakete.
-- Ab 1.20.4 rechts ein eigener Wert: `set line 1 of fastboard of player to "Coins:" and "<gold>250"`.
-- `toggle fastboard of player off`, `clear fastboard of player`, `if fastboard of player is on:`, Zeile entfernen mit `delete line 2 of player's fastboard`.
+- Lines 1 to 15. Only setting changed lines again saves packets.
+- From 1.20.4, a separate value on the right: `set line 1 of fastboard of player to "Coins:" and "<gold>250"`.
+- `toggle fastboard of player off`, `clear fastboard of player`, `if fastboard of player is on:`, remove a line with `delete line 2 of player's fastboard`.
 
 ## Teams
 
-Farbe und Präfix über dem Kopf und in der Tab-Liste:
+Color and prefix above the head and in the tab list:
 
 ```
 on load:
@@ -150,8 +150,8 @@ on join:
 		add player to {-team::admin}
 ```
 
-- Einzeln: `set team prefix of team of player to "[VIP] "`, `set team color of {_team} to blue`, `set team option name tag visibility of {_team} to never`.
-- Teams direkt mit `add … to {_team}` füllen. Das Ändern von `team entries` ist veraltet.
+- Individually: `set team prefix of team of player to "[VIP] "`, `set team color of {_team} to blue`, `set team option name tag visibility of {_team} to never`.
+- Fill teams directly with `add … to {_team}`. Changing `team entries` is deprecated.
 
 ## Objectives
 

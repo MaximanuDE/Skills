@@ -1,32 +1,32 @@
-# SkBee: Bounds, Tasks, Welten und mehr
+# SkBee: Bounds, Tasks, Worlds and More
 
-## Bounds (Bereiche)
+## Bounds (regions)
 
-Ein Bound ist ein gespeicherter Quader mit ID, Besitzern, Mitgliedern und eigenen Werten.
+A bound is a saved cuboid with an ID, owners, members and custom values.
 
 ```
 create full bound with id "spawn" between {_a} and {_b}:
 	set bound value "pvp" of event-bound to false
 
 on bound enter with id "spawn":
-	send action bar "<green>Spawn betreten" to player
+	send action bar "<green>Entered spawn" to player
 
 on bound exit with id "spawn":
-	send action bar "<red>Spawn verlassen" to player
+	send action bar "<red>Left spawn" to player
 
 on damage of a player:
 	victim is within bound with id "spawn"
 	cancel event
 ```
 
-- `full` reicht über die ganze Welthöhe, `temporary` verschwindet beim Neustart.
+- `full` spans the entire world height, `temporary` disappears on restart.
 - `all bounds at player`, `bound owners of {_b}`, `bound members of {_b}`, `bound value "k" of {_b}`.
-- Eine ID gibt es pro Server einmal: vor dem Anlegen prüfen. `resize bound …`, `delete bound with id "spawn"`.
-- Bounds schützen nichts von allein. Schutz schreibt man selbst in `on break`, `on place` und `on damage`.
+- An ID exists only once per server: check before creating. `resize bound …`, `delete bound with id "spawn"`.
+- Bounds do not protect anything by themselves. Write the protection yourself in `on break`, `on place` and `on damage`.
 
 ## Tasks
 
-Anders als bei `wait` läuft der Code unter dem Block sofort weiter:
+Unlike with `wait`, the code below the block continues immediately:
 
 ```
 on explode:
@@ -45,18 +45,18 @@ while event-entity is valid repeating every 1 second:
 	set target of event-entity to nearest player in radius 15 around event-entity
 ```
 
-- `async run 1 tick later:` nur zum Rechnen. Welt, Entities und Inventare dürfen async nicht angefasst werden.
-- Zurück zum Hauptthread: innen `run 0 ticks later:`.
-- Unter Folia den Kontext angeben: `run 1 second later for player:` oder `run 1 second later at {_loc}:`. `globally` nur für Aufgaben ohne Ort.
+- `async run 1 tick later:` only for computation. Worlds, entities and inventories must not be touched async.
+- Back to the main thread: `run 0 ticks later:` inside it.
+- On Folia, specify the context: `run 1 second later for player:` or `run 1 second later at {_loc}:`. `globally` only for tasks without a location.
 
 ## Switch
 
 ```
 switch type of event-block:
 	case diamond ore, deepslate diamond ore:
-		send "Diamant"
-	case coal ore -> send "Kohle"
-	default -> send "Etwas anderes"
+		send "Diamond"
+	case coal ore -> send "Coal"
+	default -> send "Something else"
 
 function roman(i: number) :: string:
 	return switch return {_i}:
@@ -75,9 +75,9 @@ set {_loc} to hit location of {_ray}
 set {_face} to hit blockface of {_ray}
 ```
 
-`ray size` macht den Strahl dicker und das Treffen leichter. Vor Gebrauch jeweils `is set` prüfen.
+`ray size` makes the ray thicker and hitting easier. Check each value with `is set` before use.
 
-## Welten
+## Worlds
 
 ```
 set {_w} to new world creator:
@@ -95,9 +95,9 @@ unload world "arena_2" and don't save
 delete world file for world "arena_2"
 ```
 
-Vor dem Entladen alle Spieler hinausteleportieren. Welten zu laden hält den Server spürbar an, also nicht mitten im Spiel in einer Schleife.
+Teleport all players out before unloading. Loading worlds noticeably freezes the server, so do not do it in a loop in the middle of the game.
 
-### Eigener Generator
+### Custom generator
 
 ```
 register chunk generator with id "void":
@@ -113,9 +113,9 @@ register chunk generator with id "void":
 		set chunkdata biome to plains
 ```
 
-`chunk gen` arbeitet mit Koordinaten 0 bis 15 innerhalb des Chunks. Zugewiesen wird mit `set chunk generator of {_w} to chunk generator with id "void"`, bevor die Welt geladen wird.
+`chunk gen` works with coordinates 0 to 15 within the chunk. Assign it with `set chunk generator of {_w} to chunk generator with id "void"` before the world is loaded.
 
-## Strukturen
+## Structures
 
 ```
 set {_s} to structure template with id "mypack:house"
@@ -125,7 +125,7 @@ place structure template {_s} at location of player
 if structure template "mypack:house" exists:
 ```
 
-## Entities, Blöcke, Chunks
+## Entities, blocks, chunks
 
 ```
 mc spawn "minecraft:breeze" at player:
@@ -141,9 +141,9 @@ async load chunk at 10, 10 in world "world" with ticket
 give or drop {_items::*} to player
 ```
 
-`make {_mob} damage player by 4` nennt den Verursacher, dadurch stimmen Todesmeldung und `attacker`.
+`make {_mob} damage player by 4` names the source of the damage, so the death message and `attacker` are correct.
 
-## Gewichteter Zufall
+## Weighted random
 
 ```
 set {_loot} to new weighted list
@@ -152,17 +152,17 @@ add 4 of coal to {_loot} with weight 20
 give player random weighted element of {_loot}
 ```
 
-## Händler
+## Merchants
 
 ```
-set {_m} to new merchant named "Händler"
+set {_m} to new merchant named "Merchant"
 set {_r} to merchant recipe with result diamond sword with max uses 10
 set ingredients of merchant recipe {_r} to 5 of emerald
 add {_r} to merchant recipes of {_m}
 open merchant {_m} to player
 ```
 
-## Serverwechsel mit Cookie
+## Server transfer with a cookie
 
 ```
 store cookie "ok" with key "mypack:from" on player
@@ -172,15 +172,15 @@ on connect:
 	if player is transferred:
 		retrieve cookie with key "mypack:from" from player:
 			if transfer cookie is not "ok":
-				kick player due to "<red>Ungültiger Wechsel"
+				kick player due to "<red>Invalid transfer"
 ```
 
-Cookies liegen beim Client und lassen sich fälschen. Für echte Sicherheit einen zufälligen Einmalwert nutzen, den beide Server kennen.
+Cookies are stored on the client and can be forged. For real security, use a random one-time value that both servers know.
 
-## Nützliche Events
+## Useful events
 
 `on custom click`, `on server resources reload`, `on entity added to world`, `on entity change block`, `on entity pose change`, `on player attempt item pickup`, `on player pickup xp`, `on player item cooldown`, `on player shear block`, `on recipe discover`, `on crafter craft`, `on trade select`, `on advancement done`, `on world gamerule change`, `on block damage abort`, `on moisture change`, `on spawner spawn`, `on server tick start`, `every 2 seconds async:`.
 
-## Tickrate
+## Tick rate
 
 `set server tick rate to 10`, `set server frozen state to true`, `step game 10 ticks`, `request game to sprint 100 ticks`.

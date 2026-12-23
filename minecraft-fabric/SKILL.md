@@ -1,20 +1,20 @@
 ---
 name: minecraft-fabric
-description: Fabric-Mods für Minecraft Java entwickeln, Stand 26.4 mit den offiziellen Mojang-Namen und Java 25. Laden bei fabric.mod.json, Fabric API, Loom, Yarn-Umstellung, Mixins, ModInitializer, eigenen Items, Blöcken, Netzwerkpaketen, Datengenerierung oder Client-Rendering unter Fabric.
+description: Develop Fabric mods for Minecraft Java, current as of 26.4 with the official Mojang names and Java 25. Load when working with fabric.mod.json, Fabric API, Loom, migration from Yarn, mixins, ModInitializer, custom items, blocks, network packets, data generation or client rendering on Fabric.
 ---
 
-# Fabric-Mods
+# Fabric mods
 
-Stand: **Minecraft 26.4.1**, **Java 25**, Fabric API `0.170.0+26.4.1`, Loom 1.19. Doku: https://docs.fabricmc.net
+As of: **Minecraft 26.4.1**, **Java 25**, Fabric API `0.170.0+26.4.1`, Loom 1.19. Docs: https://docs.fabricmc.net
 
-## Das Wichtigste zuerst
+## The most important thing first
 
-Seit **26.1 ist Minecraft nicht mehr verschleiert**. Damit ist fast jede ältere Anleitung überholt:
+Since **26.1, Minecraft is no longer obfuscated**. This makes almost every older guide outdated:
 
-| Früher (bis 1.21.11) | Ab 26.1 |
+| Before (up to 1.21.11) | From 26.1 |
 |---|---|
 | Plugin `fabric-loom` | `net.fabricmc.fabric-loom` |
-| `mappings "net.fabricmc:yarn:…"` | Zeile entfällt, es gelten die Mojang-Namen |
+| `mappings "net.fabricmc:yarn:…"` | line removed, the Mojang names apply |
 | `modImplementation` | `implementation` |
 | `remapJar` | `jar` |
 | `.accesswidener` | `.classtweaker` |
@@ -22,11 +22,11 @@ Seit **26.1 ist Minecraft nicht mehr verschleiert**. Damit ist fast jede ältere
 | `ServerWorld`, `ServerPlayerEntity` | `ServerLevel`, `ServerPlayer` |
 | `Registries`, `RegistryKey` | `BuiltInRegistries`, `ResourceKey` |
 
-`Identifier` heißt es jetzt auch bei Mojang (vorher `ResourceLocation`). Für ältere Versionen nachfragen, welche Zielversion gilt, denn dort weichen Namen und Build ab.
+`Identifier` is now also the name Mojang uses (previously `ResourceLocation`). For older versions, ask which target version applies, because names and build differ there.
 
-## Projekt
+## Project
 
-Am besten mit dem Generator auf https://fabricmc.net/develop/template/ beginnen.
+It is best to start with the generator at https://fabricmc.net/develop/template/.
 
 ```groovy
 plugins {
@@ -80,10 +80,10 @@ tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
 }
 ```
 
-- Gemeinsamer Code liegt in `src/main`, reiner Client-Code in `src/client`. So fällt schon beim Bauen auf, wenn der Server Client-Klassen lädt.
-- Aufgaben: `./gradlew runClient`, `runServer`, `runDatagen`, `build`, `genSources` (Minecraft-Quelltext in der IDE).
+- Shared code goes in `src/main`, client-only code in `src/client`. That way the build already reveals when the server loads client classes.
+- Tasks: `./gradlew runClient`, `runServer`, `runDatagen`, `build`, `genSources` (Minecraft source code in the IDE).
 
-## Einstieg
+## Entry point
 
 ```java
 public class MyMod implements ModInitializer {
@@ -103,7 +103,7 @@ public class MyMod implements ModInitializer {
 }
 ```
 
-Die leere Methode `initialize()` sorgt dafür, dass die Klasse geladen und damit registriert wird.
+The empty `initialize()` method makes sure the class is loaded and its content therefore registered.
 
 ## Items
 
@@ -123,20 +123,20 @@ public final class ModItems {
 }
 ```
 
-Ohne `setId(key)` stürzt das Spiel beim Start ab. Das gilt für Items **und** Blöcke seit 1.21.2.
+Without `setId(key)` the game crashes at startup. This applies to items **and** blocks since 1.21.2.
 
-Dateien dazu unter `src/main/resources/assets/mymod/`:
+Matching files under `src/main/resources/assets/mymod/`:
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
 | `items/ruby.json` | `{"model": {"type": "minecraft:model", "model": "mymod:item/ruby"}}` |
 | `models/item/ruby.json` | `{"parent": "minecraft:item/generated", "textures": {"layer0": "mymod:item/ruby"}}` |
-| `textures/item/ruby.png` | 16 × 16 Pixel |
-| `lang/de_de.json`, `lang/en_us.json` | `{"item.mymod.ruby": "Rubin"}` |
+| `textures/item/ruby.png` | 16 × 16 pixels |
+| `lang/de_de.json`, `lang/en_us.json` | `{"item.mymod.ruby": "Ruby"}` |
 
-Fehlt `items/<id>.json`, erscheint das lila-schwarze Muster, auch wenn das Modell stimmt.
+If `items/<id>.json` is missing, the purple and black pattern appears even if the model is correct.
 
-## Blöcke
+## Blocks
 
 ```java
 public static final Block RUBY_BLOCK = register("ruby_block", Block::new,
@@ -153,16 +153,16 @@ private static Block register(String name, Function<BlockBehaviour.Properties, B
 }
 ```
 
-`SoundType` heißt ab 26.4 `BlockSoundSets` (Paket `net.minecraft.world.level.block.sounds`).
+`SoundType` is called `BlockSoundSets` from 26.4 (package `net.minecraft.world.level.block.sounds`).
 
-Ein Block braucht außerdem: `blockstates/<id>.json`, `models/block/<id>.json`, `items/<id>.json`, eine Loot-Table `data/mymod/loot_table/blocks/<id>.json` (sonst fällt nichts) und einen Eintrag in `data/minecraft/tags/block/mineable/pickaxe.json`.
+A block also needs: `blockstates/<id>.json`, `models/block/<id>.json`, `items/<id>.json`, a loot table `data/mymod/loot_table/blocks/<id>.json` (otherwise nothing drops) and an entry in `data/minecraft/tags/block/mineable/pickaxe.json`.
 
-- Zustände: `IntegerProperty`, `BooleanProperty`, `EnumProperty`, dazu `createBlockStateDefinition` überschreiben und den Standard setzen.
-- Daten oder Ticks: `BlockEntity` mit `FabricBlockEntityTypeBuilder`. Nach Änderungen `setChanged()`.
+- States: `IntegerProperty`, `BooleanProperty`, `EnumProperty`; also override `createBlockStateDefinition` and set the default.
+- Data or ticks: `BlockEntity` with `FabricBlockEntityTypeBuilder`. Call `setChanged()` after changes.
 
-## Dateien erzeugen statt schreiben
+## Generate files instead of writing them
 
-Rezepte, Loot-Tables, Tags, Modelle und Sprachdateien mit `DataGeneratorEntrypoint` erzeugen:
+Generate recipes, loot tables, tags, models and language files with `DataGeneratorEntrypoint`:
 
 ```java
 public class MyModDataGenerator implements DataGeneratorEntrypoint {
@@ -176,28 +176,28 @@ public class MyModDataGenerator implements DataGeneratorEntrypoint {
 }
 ```
 
-Danach `./gradlew runDatagen`. Ergebnisse landen in `src/main/generated` und gehören ins Repository.
+Then run `./gradlew runDatagen`. The results end up in `src/main/generated` and belong in the repository.
 
-## Events und Befehle
+## Events and commands
 
 ```java
 AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
     if (level.isClientSide() || player.isSpectator()) return InteractionResult.PASS;
-    return InteractionResult.PASS; // SUCCESS bricht ab und zeigt die Bewegung, FAIL bricht ab
+    return InteractionResult.PASS; // SUCCESS cancels and shows the swing, FAIL cancels
 });
 
 ServerTickEvents.END_SERVER_TICK.register(server -> { });
 
 CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
     dispatcher.register(Commands.literal("ruby").executes(ctx -> {
-        ctx.getSource().sendSuccess(() -> Component.literal("Rubin!"), false);
+        ctx.getSource().sendSuccess(() -> Component.literal("Ruby!"), false);
         return 1;
     })));
 ```
 
-Eigene Daten an Items hängt man als `DataComponentType` an, an Entities, Chunks und Welten über die Data Attachment API.
+Attach custom data to items as a `DataComponentType`, and to entities, chunks and levels via the Data Attachment API.
 
-## Netzwerk
+## Networking
 
 ```java
 public record UseRubyPayload(BlockPos pos, int power) implements CustomPacketPayload {
@@ -210,45 +210,45 @@ public record UseRubyPayload(BlockPos pos, int power) implements CustomPacketPay
     @Override public Type<UseRubyPayload> type() { return TYPE; }
 }
 
-// main, für beide Seiten
+// main, for both sides
 PayloadTypeRegistry.serverboundPlay().register(UseRubyPayload.TYPE, UseRubyPayload.CODEC);
 ServerPlayNetworking.registerGlobalReceiver(UseRubyPayload.TYPE, (payload, context) -> {
     ServerPlayer player = context.player();
     if (payload.power() < 0 || payload.power() > 10) return;
     if (payload.pos().distToCenterSqr(player.position()) > 64) return;
-    // ausführen
+    // execute
 });
 
 // client
 ClientPlayNetworking.send(new UseRubyPayload(pos, 3));
 ```
 
-Pakettypen in `main` registrieren, damit beide Seiten sie kennen. Der Server prüft **jeden** Wert: Reichweite, Bereich, Besitz. Richtung Client: `clientboundPlay()` und `ServerPlayNetworking.send(player, payload)`.
+Register payload types in `main` so that both sides know them. The server checks **every** value: reach, range, ownership. Towards the client: `clientboundPlay()` and `ServerPlayNetworking.send(player, payload)`.
 
 ## Mixins
 
-Nur, wenn es kein Event gibt.
+Only when there is no event for it.
 
 ```java
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
     @Inject(method = "die", at = @At("HEAD"))
     private void mymod$onDeath(DamageSource source, CallbackInfo ci) {
-        MyMod.LOGGER.info("{} gestorben", ((ServerPlayer) (Object) this).getScoreboardName());
+        MyMod.LOGGER.info("{} died", ((ServerPlayer) (Object) this).getScoreboardName());
     }
 }
 ```
 
-- Eigene Methoden mit `modid$` beginnen lassen. `@Overwrite` und `@Redirect` vermeiden, weil sie mit anderen Mods kollidieren. Besser `@WrapOperation` und `@ModifyExpressionValue` aus MixinExtras, das im Loader enthalten ist.
-- Private Felder: `@Accessor`, private Methoden: `@Invoker`.
-- Klasse in `mymod.mixins.json` eintragen, Client-Mixins unter `"client"`.
+- Prefix your own methods with `modid$`. Avoid `@Overwrite` and `@Redirect` because they conflict with other mods. Prefer `@WrapOperation` and `@ModifyExpressionValue` from MixinExtras, which is included in the loader.
+- Private fields: `@Accessor`, private methods: `@Invoker`.
+- Add the class to `mymod.mixins.json`, client mixins under `"client"`.
 
-## Häufige Fehler
+## Common errors
 
-| Symptom | Ursache |
+| Symptom | Cause |
 |---|---|
-| Absturz „Item id not set“ | `properties.setId(key)` fehlt |
-| `NoClassDefFoundError` nur auf dem Server | Client-Klasse in `src/main` benutzt |
-| Lila-schwarze Textur | Pfad falsch oder `items/<id>.json` fehlt |
-| Code läuft doppelt | Prüfung `level.isClientSide()` fehlt |
-| Mod baut nach Update nicht | Primer lesen: https://docs.neoforged.net/primer/ und den Fabric-Blog zur Version |
+| Crash "Item id not set" | `properties.setId(key)` is missing |
+| `NoClassDefFoundError` only on the server | Client class used in `src/main` |
+| Purple and black texture | Wrong path or `items/<id>.json` is missing |
+| Code runs twice | `level.isClientSide()` check is missing |
+| Mod does not build after an update | Read the primer: https://docs.neoforged.net/primer/ and the Fabric blog post for the version |

@@ -1,88 +1,88 @@
 ---
 name: html-css-javascript
-description: Webseiten mit reinem HTML, CSS und JavaScript bauen, Stand Ende 2026. Laden bei .html- und .css-Dateien, Layout, Responsive Design, Dark Mode, Animationen, Formularen, Dialogen, Popover, Barrierefreiheit, DOM-Code, fetch, Web Components oder der Frage, ob Browser eine Funktion schon können.
+description: Build web pages with plain HTML, CSS and JavaScript, as of late 2026. Load when working with .html and .css files, layout, responsive design, dark mode, animations, forms, dialogs, popovers, accessibility, DOM code, fetch, Web Components, or when the question is whether browsers already support a feature.
 ---
 
 # HTML, CSS, JavaScript
 
-Doku: https://developer.mozilla.org, Browserstand: https://webstatus.dev
+Docs: https://developer.mozilla.org, browser support: https://webstatus.dev
 
-Vertiefung: [references/css.md](references/css.md) (Layout, Farben, Animation) und [references/javascript.md](references/javascript.md) (Sprache, DOM, Netzwerk).
+More detail: [references/css.md](references/css.md) (layout, colors, animation) and [references/javascript.md](references/javascript.md) (language, DOM, network).
 
-**Leitidee:** Erst prüfen, ob HTML oder CSS es allein kann. Vieles, wofür früher Bibliotheken nötig waren, ist eingebaut.
+**Guiding principle:** First check whether HTML or CSS can do it alone. Much of what used to require libraries is now built in.
 
-## Was Browser können
+## What browsers can do
 
-„Baseline“ heißt: läuft in aktuellen Versionen von Chrome, Edge, Firefox und Safari.
+"Baseline" means: works in current versions of Chrome, Edge, Firefox and Safari.
 
-| Ohne Bedenken (seit über 2,5 Jahren überall) | Neu überall, bei alten Geräten Rückfall einplanen | Noch nicht überall |
+| Safe to use (everywhere for over 2.5 years) | New everywhere, plan a fallback for old devices | Not everywhere yet |
 |---|---|---|
-| `<dialog>`, `inert` | Popover API | gestaltbares `<select>` |
-| `:has()`, CSS-Nesting, `@layer` | Anchor Positioning | `interpolate-size`, Animation nach `auto` |
-| Container Queries, Subgrid | View Transitions, auch zwischen Seiten | Masonry (`grid-lanes`) |
-| `oklch()`, `color-mix()`, `light-dark()` | Scroll-Animationen (`animation-timeline`) | CSS `if()` |
+| `<dialog>`, `inert` | Popover API | customizable `<select>` |
+| `:has()`, CSS nesting, `@layer` | Anchor Positioning | `interpolate-size`, animating to `auto` |
+| Container queries, subgrid | View Transitions, including between pages | Masonry (`grid-lanes`) |
+| `oklch()`, `color-mix()`, `light-dark()` | Scroll animations (`animation-timeline`) | CSS `if()` |
 | `text-wrap: balance` | `@starting-style`, `@scope`, `@property` | `text-wrap: pretty` |
-| `:user-valid`, `:user-invalid` | `command` und `commandfor` | `interestfor` |
-| Set-Methoden (`union` …) | `field-sizing: content` | `scheduler.postTask` |
-| `Array.fromAsync` | Temporal, Navigation API, `using`, Iterator-Helfer | |
+| `:user-valid`, `:user-invalid` | `command` and `commandfor` | `interestfor` |
+| Set methods (`union` …) | `field-sizing: content` | `scheduler.postTask` |
+| `Array.fromAsync` | Temporal, Navigation API, `using`, iterator helpers | |
 
-Für die mittlere Spalte: `@supports` in CSS, `if ("showPopover" in HTMLElement.prototype)` in JS. Die Seite muss ohne sie benutzbar bleiben.
+For the middle column: `@supports` in CSS, `if ("showPopover" in HTMLElement.prototype)` in JS. The page must remain usable without these features.
 
-## Grundgerüst
+## Basic skeleton
 
 ```html
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Seitentitel – Name der Website</title>
-  <meta name="description" content="Ein Satz, worum es geht.">
+  <title>Page title – Site name</title>
+  <meta name="description" content="One sentence about what this page covers.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/main.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#inhalt">Zum Inhalt</a>
-  <header><nav aria-label="Hauptmenü">…</nav></header>
-  <main id="inhalt"><h1>Überschrift</h1></main>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header><nav aria-label="Main menu">…</nav></header>
+  <main id="content"><h1>Heading</h1></main>
   <footer>…</footer>
 </body>
 </html>
 ```
 
-`type="module"` wartet von selbst auf das HTML und ist immer im strikten Modus.
+`type="module"` waits for the HTML automatically and always runs in strict mode.
 
-## Das richtige Element
+## The right element
 
-| Aufgabe | Element |
+| Task | Element |
 |---|---|
-| zu einer Adresse | `<a href>` |
-| etwas auslösen | `<button type="button">` |
-| Fenster über der Seite | `<dialog>` |
-| Menü, Tooltip, Hinweis | `popover` |
-| Auf- und Zuklappen | `<details name="faq">`, gleicher `name` = nur eins offen |
-| Suche | `<search>` |
-| Vorschläge zu einem Textfeld | `<datalist>` |
-| Fortschritt, Messwert | `<progress>`, `<meter>` |
+| go to an address | `<a href>` |
+| trigger something | `<button type="button">` |
+| window on top of the page | `<dialog>` |
+| menu, tooltip, hint | `popover` |
+| expand and collapse | `<details name="faq">`, same `name` = only one open |
+| search | `<search>` |
+| suggestions for a text field | `<datalist>` |
+| progress, measured value | `<progress>`, `<meter>` |
 
-Nie ein `<div>` mit Klick-Handler: Tastatur und Vorlesesoftware erreichen es nicht.
+Never use a `<div>` with a click handler: keyboards and screen readers cannot reach it.
 
-## Dialog und Popover
+## Dialog and popover
 
 ```html
-<button type="button" commandfor="confirm" command="show-modal">Löschen</button>
+<button type="button" commandfor="confirm" command="show-modal">Delete</button>
 
 <dialog id="confirm" closedby="any" aria-labelledby="confirm-title">
-  <h2 id="confirm-title">Wirklich löschen?</h2>
+  <h2 id="confirm-title">Really delete?</h2>
   <form method="dialog">
-    <button value="cancel">Abbrechen</button>
-    <button value="delete">Löschen</button>
+    <button value="cancel">Cancel</button>
+    <button value="delete">Delete</button>
   </form>
 </dialog>
 
-<button type="button" popovertarget="menu">Menü</button>
+<button type="button" popovertarget="menu">Menu</button>
 <div id="menu" popover>…</div>
 ```
 
@@ -92,18 +92,18 @@ document.querySelector("#confirm").addEventListener("close", (event) => {
 });
 ```
 
-- `showModal()` hält den Fokus im Dialog und schließt mit Esc. `closedby="any"` erlaubt das Schließen per Klick daneben.
-- `popover` schließt sich bei Klick daneben, `popover="manual"` nicht.
-- Beide liegen im „Top Layer“: kein `z-index` nötig.
+- `showModal()` keeps focus inside the dialog and closes on Esc. `closedby="any"` allows closing by clicking outside.
+- `popover` closes when you click outside, `popover="manual"` does not.
+- Both live in the "top layer": no `z-index` needed.
 
-## Formulare
+## Forms
 
 ```html
-<form action="/api/kontakt" method="post">
-  <label for="email">E-Mail</label>
+<form action="/api/contact" method="post">
+  <label for="email">Email</label>
   <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-hint">
-  <p id="email-hint">Wir antworten innerhalb eines Tages.</p>
-  <button>Absenden</button>
+  <p id="email-hint">We reply within one day.</p>
+  <button>Submit</button>
 </form>
 ```
 
@@ -112,38 +112,38 @@ input:user-invalid { border-color: var(--danger); }
 textarea { field-sizing: content; min-block-size: 4lh; }
 ```
 
-- Jedes Feld hat ein `<label>`. `placeholder` ersetzt es nicht.
-- Passender `type`, `inputmode` und `autocomplete` bringen die richtige Handytastatur und Autofill.
-- `:user-invalid` erst nach der Eingabe, `:invalid` sofort beim Laden.
-- Eigene Meldung: `input.setCustomValidity("…")`, mit `""` wieder löschen.
-- Prüfung im Browser ist Komfort. **Der Server prüft immer noch einmal.**
+- Every field has a `<label>`. `placeholder` does not replace it.
+- The right `type`, `inputmode` and `autocomplete` give you the correct mobile keyboard and autofill.
+- `:user-invalid` applies only after input, `:invalid` immediately on load.
+- Custom message: `input.setCustomValidity("…")`, clear it again with `""`.
+- Validation in the browser is a convenience. **The server always validates again.**
 
-## Bilder
+## Images
 
 ```html
-<img src="foto-800.avif"
-     srcset="foto-400.avif 400w, foto-800.avif 800w, foto-1600.avif 1600w"
+<img src="photo-800.avif"
+     srcset="photo-400.avif 400w, photo-800.avif 800w, photo-1600.avif 1600w"
      sizes="(width < 700px) 100vw, 50vw"
-     width="800" height="600" alt="Zwei Kinder im Schnee" loading="lazy">
+     width="800" height="600" alt="Two children in the snow" loading="lazy">
 ```
 
-- `width` und `height` immer angeben, sonst springt die Seite.
-- Das wichtigste Bild oben: kein `lazy`, dafür `fetchpriority="high"`.
-- `alt=""` bei reiner Dekoration.
+- Always set `width` and `height`, otherwise the page jumps.
+- The most important image at the top: no `lazy`, use `fetchpriority="high"` instead.
+- `alt=""` for purely decorative images.
 
-## Barrierefreiheit
+## Accessibility
 
-- Eine `<h1>`, danach keine Überschriftenebene überspringen.
-- Fokus sichtbar lassen: `:focus-visible { outline: 2px solid; outline-offset: 2px; }`.
-- Kontrast mindestens 4,5:1 für Text, 3:1 für große Schrift und Bedienelemente.
-- Klickfläche mindestens 24 × 24 px, besser 44 × 44 px.
-- `aria-*` nur, wenn kein passendes Element existiert. Knöpfe nur mit Symbol brauchen `aria-label`.
-- Statusmeldungen, die später erscheinen, in ein vorhandenes `<div role="status">` schreiben.
+- One `<h1>`, then do not skip heading levels.
+- Keep focus visible: `:focus-visible { outline: 2px solid; outline-offset: 2px; }`.
+- Contrast of at least 4.5:1 for text, 3:1 for large text and controls.
+- Click targets of at least 24 × 24 px, preferably 44 × 44 px.
+- Use `aria-*` only when no suitable element exists. Icon-only buttons need `aria-label`.
+- Write status messages that appear later into an existing `<div role="status">`.
 
-## Leistung und Sicherheit
+## Performance and security
 
-- Ziele: LCP unter 2,5 s, INP unter 200 ms, CLS unter 0,1.
-- Schriften als `woff2` mit `font-display: swap`, wichtige per `<link rel="preload" as="font" crossorigin>`.
-- `innerHTML` nie mit fremden Daten. `textContent` nehmen.
-- Links mit `target="_blank"` sind in aktuellen Browsern automatisch `noopener`.
-- Server-Header: `Content-Security-Policy`, Cookies mit `HttpOnly; Secure; SameSite=Lax`.
+- Targets: LCP under 2.5 s, INP under 200 ms, CLS under 0.1.
+- Fonts as `woff2` with `font-display: swap`, important ones via `<link rel="preload" as="font" crossorigin>`.
+- Never use `innerHTML` with untrusted data. Use `textContent`.
+- Links with `target="_blank"` are automatically `noopener` in current browsers.
+- Server headers: `Content-Security-Policy`, cookies with `HttpOnly; Secure; SameSite=Lax`.

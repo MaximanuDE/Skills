@@ -1,24 +1,24 @@
-# SkBee: NBT, Item-Komponenten, Attribute, Rezepte
+# SkBee: NBT, Item Components, Attributes, Recipes
 
 ## NBT
 
-### Welche Quelle?
+### Which source?
 
-| Ausdruck | Inhalt |
+| Expression | Contents |
 |---|---|
-| `nbt of X` | NBT von Item, Entity oder Block |
-| `full nbt of {_item}` | ganzes Item samt `id`, `count` und `components` |
-| `custom nbt of X` | nur eigene Daten. Beim Item ist das die Komponente `minecraft:custom_data` |
-| `vanilla nbt of X` | nur Minecraft-Daten |
-| `nbt copy of X` | Kopie, Änderungen wirken nicht auf das Original |
-| `nbt from "{a:1b}"` | aus Text |
-| `nbt of file "plugins/x/data.nbt"` | aus Datei, speichern mit `save nbt file of {_n}` |
+| `nbt of X` | NBT of an item, entity or block |
+| `full nbt of {_item}` | whole item including `id`, `count` and `components` |
+| `custom nbt of X` | only custom data. On items this is the `minecraft:custom_data` component |
+| `vanilla nbt of X` | only Minecraft data |
+| `nbt copy of X` | copy, changes do not affect the original |
+| `nbt from "{a:1b}"` | from text |
+| `nbt of file "plugins/x/data.nbt"` | from a file, save with `save nbt file of {_n}` |
 
-Seit Minecraft 1.20.5 ist Item-NBT in **Komponenten** gegliedert. Alte Pfade wie `display;Name` oder `Enchantments` gibt es nicht mehr.
+Since Minecraft 1.20.5, item NBT is organized into **components**. Old paths such as `display;Name` or `Enchantments` no longer exist.
 
-### Lesen, schreiben, löschen
+### Reading, writing, deleting
 
-Pfade trennt `;`. Der Typ gehört immer dazu:
+Paths are separated by `;`. The type is always required:
 
 ```
 set {_n} to custom nbt of player's tool
@@ -28,13 +28,13 @@ set {_lvl} to int tag "stats;level" of {_n}
 delete tag "stats" of {_n}
 
 if custom nbt of player's tool has tag "id":
-	send "Eigenes Item"
+	send "Custom item"
 ```
 
-Typen: `byte`, `short`, `int`, `long`, `float`, `double`, `string`, `boolean`, `compound`, `uuid`, `byte array`, `int array` sowie die Listen `int list`, `long list`, `float list`, `double list`, `string list` und `compound list`.
+Types: `byte`, `short`, `int`, `long`, `float`, `double`, `string`, `boolean`, `compound`, `uuid`, `byte array`, `int array` as well as the lists `int list`, `long list`, `float list`, `double list`, `string list` and `compound list`.
 
-- Texte im SNBT brauchen verdoppelte Anführungszeichen: `nbt from "{id:""blade""}"`.
-- Bei Entities und Blöcken wirken Änderungen sofort. Zum Ändern eines Items den Abschnitt nutzen:
+- Strings in SNBT need doubled quotation marks: `nbt from "{id:""blade""}"`.
+- For entities and blocks, changes take effect immediately. To change an item, use the section:
 
 ```
 modify custom nbt of player's tool:
@@ -48,11 +48,11 @@ give player diamond sword with custom nbt nbt from "{id:""blade""}"
 send pretty nbt of player's tool
 ```
 
-Für einfache eigene Werte reicht Skripts `persistent data tag`. NBT braucht man für Vanilla-Daten, verschachtelte Strukturen und Dateien.
+For simple custom values, Skript's `persistent data tag` is enough. NBT is needed for vanilla data, nested structures and files.
 
-## Item-Komponenten
+## Item components
 
-Muster: Item in Variable, Komponente anwenden, Item geben. Alle Einträge sind freiwillig, wenn nicht anders vermerkt.
+Pattern: put the item in a variable, apply the component, give the item. All entries are optional unless noted otherwise.
 
 ```
 set {_i} to 1 of golden carrot
@@ -72,18 +72,18 @@ apply use cooldown component to {_i}:
 give player {_i}
 ```
 
-| Komponente (`apply … component to`) | Wichtige Einträge |
+| Component (`apply … component to`) | Important entries |
 |---|---|
-| `food` | `nutrition`, `saturation`, `can_always_eat`. Essbar nur zusammen mit `consumable` |
+| `food` | `nutrition`, `saturation`, `can_always_eat`. Only edible together with `consumable` |
 | `consumable` | `animation`, `consume_seconds`, `sound`, `has_consume_particles`, `on_consume_effects:` |
-| `equippable` | `slot` (nötig, z. B. `head_slot`), `asset_id`, `allowed_entities`, `dispensable`, `swappable`, `damage_on_hurt` |
+| `equippable` | `slot` (required, e.g. `head_slot`), `asset_id`, `allowed_entities`, `dispensable`, `swappable`, `damage_on_hurt` |
 | `tool` | `default_mining_speed`, `damage_per_block`, `rules:` |
 | `weapon` | `item_damage`, `disable_blocking` |
 | `use cooldown` | `seconds`, `group` |
 | `tooltip display` | `hide_tooltip`, `hidden_components` |
 | `custom model data` | `floats`, `flags`, `strings`, `colors` |
 | `profile` | `name`, `texture-value` |
-| weitere Abschnitte | `attack range`, `blocks attacks`, `death protection`, `fireworks`, `instrument`, `jukebox playable`, `kinetic weapon`, `piercing weapon`, `potion contents`, `swing animation`, `use effects` |
+| other sections | `attack range`, `blocks attacks`, `death protection`, `fireworks`, `instrument`, `jukebox playable`, `kinetic weapon`, `piercing weapon`, `potion contents`, `swing animation`, `use effects` |
 
 ```
 apply tool component to {_i}:
@@ -100,7 +100,7 @@ apply equippable component to {_i}:
 	asset_id: "mypack:crown"
 ```
 
-Einfache Werte ohne Abschnitt:
+Simple values without a section:
 
 ```
 set item model of {_i} to "mypack:crown"
@@ -114,10 +114,10 @@ reset food component of {_i}
 if {_i} has item component minecraft:glider:
 ```
 
-- `clear` entfernt die Komponente ganz, auch die vom Material mitgebrachte. `reset` stellt den Standard des Materials her.
-- Wo ein Item platziert werden oder abbauen darf (Abenteuermodus): `apply can break adventure predicate to {_i}:` mit `blocks:`.
+- `clear` removes the component entirely, including one that comes with the material. `reset` restores the material's default.
+- Where an item may be placed or what it may break (adventure mode): `apply can break adventure predicate to {_i}:` with `blocks:`.
 
-## Attribute
+## Attributes
 
 ```
 apply attribute modifier to {_i}:
@@ -136,17 +136,17 @@ apply transient attribute modifier to player:
 remove attribute modifier with key "mypack:big" from player
 ```
 
-- Die `id` ist eindeutig: dieselbe erneut zu verwenden ersetzt oder scheitert, statt zu addieren.
-- `transient` gilt nur bis zum Neuladen des Spielers und wird nicht gespeichert.
-- Eigene Modifikatoren am Item ersetzen die Standardwerte des Materials.
+- The `id` is unique: reusing the same one replaces or fails instead of adding up.
+- `transient` only lasts until the player is reloaded and is not saved.
+- Custom modifiers on an item replace the material's default values.
 
-## Rezepte
+## Recipes
 
 ```
 on load:
 	register shaped recipe:
 		id: "mypack:blade"
-		result: diamond sword named "<red>Klinge"
+		result: diamond sword named "<red>Blade"
 		shape: " d ", " d ", " s "
 		group: "blades"
 		category: "equipment"
@@ -168,10 +168,10 @@ on load:
 		experience: 1
 ```
 
-- Weitere: `register new smoking|blasting|campfire recipe:`, `register brewing recipe:` (`id`, `result`, `ingredient`, `input`), Schmiede- und Transmute-Rezepte sowie einzeilig `register new stone cutting recipe for diamond using diamond ore with id "mypack:x"`.
-- Ein Leerzeichen in `shape` ist ein leeres Feld. Jede Zeile gleich lang, höchstens 3 × 3.
-- Ein **exaktes** Item als Zutat (mit Namen und Daten) wird als Item gesetzt, ein beliebiges des Materials mit `material choice of …`.
-- Rezepte gehen bei `/minecraft:reload` verloren. Deshalb in eine Funktion legen und sie in `on load` und `on server resources reload` aufrufen.
+- Others: `register new smoking|blasting|campfire recipe:`, `register brewing recipe:` (`id`, `result`, `ingredient`, `input`), smithing and transmute recipes, and as a single line `register new stone cutting recipe for diamond using diamond ore with id "mypack:x"`.
+- A space in `shape` is an empty slot. Every row must be the same length, at most 3 × 3.
+- An **exact** item as an ingredient (with name and data) is set as an item, any item of the material with `material choice of …`.
+- Recipes are lost on `/minecraft:reload`. So put them in a function and call it in `on load` and `on server resources reload`.
 
 ```
 remove minecraft recipe "minecraft:diamond_sword"

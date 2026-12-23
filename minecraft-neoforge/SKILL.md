@@ -1,20 +1,20 @@
 ---
 name: minecraft-neoforge
-description: NeoForge-Mods für Minecraft Java entwickeln, Stand 26.4 und Java 25. Laden bei neoforge.mods.toml, ModDevGradle, @Mod, DeferredRegister, Mod-Bus und Game-Bus, Capabilities, Data Attachments, ModConfigSpec, Payload-Netzwerk, Datengenerierung oder beim Umstieg von Forge auf NeoForge.
+description: Develop NeoForge mods for Minecraft Java, current as of 26.4 and Java 25. Load when working with neoforge.mods.toml, ModDevGradle, @Mod, DeferredRegister, mod bus and game bus, capabilities, data attachments, ModConfigSpec, payload networking, data generation or when migrating from Forge to NeoForge.
 ---
 
-# NeoForge-Mods
+# NeoForge mods
 
-Stand: **Minecraft 26.4**, NeoForge `26.4.0.34-beta`, ModDevGradle 2.0.151, **Java 25**. Doku: https://docs.neoforged.net
+As of: **Minecraft 26.4**, NeoForge `26.4.0.34-beta`, ModDevGradle 2.0.151, **Java 25**. Docs: https://docs.neoforged.net
 
-- NeoForge ist nicht MinecraftForge. Pakete heißen `net.neoforged.*`, nicht `net.minecraftforge.*`.
-- Minecraft-Klassen tragen die Mojang-Namen (`Level`, `Component`, `Identifier`).
-- NeoForge-Versionen folgen Minecraft: `26.4.0.x` gehört zu 26.4, `21.1.x` zu 1.21.1.
-- Beim Versionswechsel den Primer lesen: https://docs.neoforged.net/primer/
+- NeoForge is not MinecraftForge. Packages are named `net.neoforged.*`, not `net.minecraftforge.*`.
+- Minecraft classes use the Mojang names (`Level`, `Component`, `Identifier`).
+- NeoForge versions follow Minecraft: `26.4.0.x` belongs to 26.4, `21.1.x` to 1.21.1.
+- When changing versions, read the primer: https://docs.neoforged.net/primer/
 
-## Projekt
+## Project
 
-Vorlage von https://neoforged.net/mod-generator/ nehmen.
+Use the template from https://neoforged.net/mod-generator/.
 
 ```groovy
 plugins {
@@ -37,7 +37,7 @@ neoForge {
 }
 ```
 
-`src/main/resources/META-INF/neoforge.mods.toml` (nicht `mods.toml`):
+`src/main/resources/META-INF/neoforge.mods.toml` (not `mods.toml`):
 
 ```toml
 license = "MIT"
@@ -58,9 +58,9 @@ ordering = "NONE"
 side = "BOTH"
 ```
 
-Aufgaben: `./gradlew runClient`, `runServer`, `runData`, `build`.
+Tasks: `./gradlew runClient`, `runServer`, `runData`, `build`.
 
-## Einstieg
+## Entry point
 
 ```java
 @Mod(MyMod.MODID)
@@ -84,14 +84,14 @@ public class MyModClient {
 }
 ```
 
-Reine Client-Klassen nur aus der Klasse mit `dist = Dist.CLIENT` heraus ansprechen, sonst stürzt der Server ab.
+Only access client-only classes from the class with `dist = Dist.CLIENT`, otherwise the server crashes.
 
-## Zwei Busse
+## Two buses
 
-| Bus | Zugriff | Events |
+| Bus | Access | Events |
 |---|---|---|
-| Mod-Bus | Konstruktor-Parameter `modBus` | Lebenszyklus: Registrierung, Netzwerk, Renderer, `BuildCreativeModeTabContentsEvent`, `GatherDataEvent` |
-| Game-Bus | `NeoForge.EVENT_BUS` | Spiel: Ticks, Spieler, Blöcke, Befehle |
+| Mod bus | Constructor parameter `modBus` | Lifecycle: registration, networking, renderers, `BuildCreativeModeTabContentsEvent`, `GatherDataEvent` |
+| Game bus | `NeoForge.EVENT_BUS` | Gameplay: ticks, players, blocks, commands |
 
 ```java
 @EventBusSubscriber(modid = MyMod.MODID)
@@ -99,7 +99,7 @@ public final class GameEvents {
     @SubscribeEvent
     static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ruby").executes(ctx -> {
-            ctx.getSource().sendSuccess(() -> Component.literal("Rubin!"), false);
+            ctx.getSource().sendSuccess(() -> Component.literal("Ruby!"), false);
             return 1;
         }));
     }
@@ -111,9 +111,9 @@ public final class GameEvents {
 }
 ```
 
-`@EventBusSubscriber` ordnet jedes Event selbst dem richtigen Bus zu. Die Methoden müssen `static` sein. Abbrechbare Events: `event.setCanceled(true)`.
+`@EventBusSubscriber` assigns each event to the correct bus by itself. The methods must be `static`. Cancellable events: `event.setCanceled(true)`.
 
-## Registrieren
+## Registration
 
 ```java
 public final class ModBlocks {
@@ -130,13 +130,13 @@ public final class ModItems {
 }
 ```
 
-- Diese Helfer setzen die ID in den Properties selbst. Bei `register(name, id -> …)` muss man `setId(ResourceKey.create(…))` aufrufen.
-- Ergebnis ist ein Halter: Wert erst nach der Registrierung mit `.get()` holen, nie in statischen Feldern.
-- Andere Typen: `DeferredRegister.create(Registries.SOUND_EVENT, MODID)`.
+- These helpers set the ID in the properties themselves. With `register(name, id -> …)` you must call `setId(ResourceKey.create(…))`.
+- The result is a holder: get the value with `.get()` only after registration, never in static fields.
+- Other types: `DeferredRegister.create(Registries.SOUND_EVENT, MODID)`.
 
-Assets wie bei jeder Mod ab 1.21.4: `assets/mymod/items/<id>.json`, `models/…`, `textures/…`, `blockstates/…`, `lang/…`. Daten: `data/mymod/loot_table/blocks/…`, `recipe/…`, Tags.
+Assets as in any mod from 1.21.4: `assets/mymod/items/<id>.json`, `models/…`, `textures/…`, `blockstates/…`, `lang/…`. Data: `data/mymod/loot_table/blocks/…`, `recipe/…`, tags.
 
-## Datengenerierung
+## Data generation
 
 ```java
 @SubscribeEvent
@@ -146,15 +146,15 @@ static void gatherData(GatherDataEvent.Client event) {
 }
 ```
 
-Der Lauf `data` schreibt nach `src/generated/resources`. Den Ordner als Resource-Quelle eintragen.
+The `data` run writes to `src/generated/resources`. Add that folder as a resource source.
 
-## Eigene Daten
+## Custom data
 
-| Wo | Womit |
+| Where | With |
 |---|---|
-| Item | `DataComponentType` über `DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID)` |
-| Entity, Chunk, Level, BlockEntity | Data Attachment |
-| Ganze Welt | `SavedData` |
+| Item | `DataComponentType` via `DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID)` |
+| Entity, chunk, level, BlockEntity | Data attachment |
+| Whole world | `SavedData` |
 
 ```java
 public static final DeferredRegister<AttachmentType<?>> TYPES =
@@ -171,64 +171,64 @@ int mana = player.getData(MANA);
 player.setData(MANA, mana + 1);
 ```
 
-Ein veränderliches Objekt im Attachment nach jeder Änderung mit `setData` zurückschreiben, sonst wird nicht gespeichert.
+Write a mutable object in an attachment back with `setData` after every change, otherwise it is not saved.
 
-**Capabilities** stellen Verhalten für andere Mods bereit (Items, Energie, Flüssigkeit): in `RegisterCapabilitiesEvent` anmelden, abfragen mit `level.getCapability(Capabilities.Item.BLOCK, pos, side)`. Das Ergebnis kann `null` sein.
+**Capabilities** expose behavior to other mods (items, energy, fluids): register them in `RegisterCapabilitiesEvent`, query them with `level.getCapability(Capabilities.Item.BLOCK, pos, side)`. The result can be `null`.
 
-## Netzwerk
+## Networking
 
 ```java
 static void register(RegisterPayloadHandlersEvent event) {
     event.registrar("1").playToServer(UseRubyPayload.TYPE, UseRubyPayload.CODEC, (payload, context) -> {
         if (!(context.player() instanceof ServerPlayer player)) return;
         if (payload.pos().distToCenterSqr(player.position()) > 64) return;
-        // ausführen
+        // execute
     });
 }
 ```
 
-- Das Payload ist ein Record mit `CustomPacketPayload`, `Type` und `StreamCodec`.
-- Senden: `ClientPacketDistributor.sendToServer(payload)`, `PacketDistributor.sendToPlayer(player, payload)`, `sendToPlayersTrackingEntity(…)`.
-- Handler für den Client gehören in `RegisterClientPayloadHandlersEvent`, damit der Server keine Client-Klassen lädt.
-- Handler laufen auf dem Hauptthread. Werte vom Client immer prüfen.
+- The payload is a record with `CustomPacketPayload`, `Type` and `StreamCodec`.
+- Sending: `ClientPacketDistributor.sendToServer(payload)`, `PacketDistributor.sendToPlayer(player, payload)`, `sendToPlayersTrackingEntity(…)`.
+- Handlers for the client belong in `RegisterClientPayloadHandlersEvent` so that the server does not load client classes.
+- Handlers run on the main thread. Always validate values from the client.
 
-## Konfiguration
+## Configuration
 
 ```java
 public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec.IntValue MAX_MANA = BUILDER
-        .comment("Höchstes Mana").defineInRange("maxMana", 100, 1, 10_000);
+        .comment("Maximum mana").defineInRange("maxMana", 100, 1, 10_000);
     static final ModConfigSpec SPEC = BUILDER.build();
 }
 ```
 
-| Typ | früher | Wirkung |
+| Type | Previously | Effect |
 |---|---|---|
-| `SYNCED` | `SERVER` | Server bestimmt, wird an Clients übertragen |
-| `LOCAL` | `COMMON` | jede Seite für sich, nicht übertragen |
-| `CLIENT` | gleich | nur Client |
-| `STARTUP` | gleich | sofort bei der Anmeldung gelesen |
+| `SYNCED` | `SERVER` | the server decides, synced to clients |
+| `LOCAL` | `COMMON` | each side has its own, not synced |
+| `CLIENT` | same | client only |
+| `STARTUP` | same | read immediately on registration |
 
-In 26.4 gibt es `SERVER` und `COMMON` nicht mehr, auch wenn die offizielle Doku sie noch nennt. Werte erst nach dem Laden mit `.get()` lesen.
+In 26.4, `SERVER` and `COMMON` no longer exist, even though the official docs still mention them. Read values with `.get()` only after loading.
 
-## Seiten
+## Sides
 
-- `level.isClientSide()` prüft die **logische** Seite. Spiellogik nur, wenn `false`.
-- `FMLEnvironment.getDist()` nennt die **physische** Seite. Ein Einzelspieler-Client enthält einen logischen Server.
+- `level.isClientSide()` checks the **logical** side. Run game logic only when it is `false`.
+- `FMLEnvironment.getDist()` returns the **physical** side. A single-player client contains a logical server.
 
-## Umstieg von Forge
+## Migrating from Forge
 
 | Forge | NeoForge |
 |---|---|
 | `net.minecraftforge` | `net.neoforged` |
 | `mods.toml` | `neoforge.mods.toml` |
 | `MinecraftForge.EVENT_BUS` | `NeoForge.EVENT_BUS` |
-| `FMLJavaModLoadingContext.get()` | Konstruktor-Parameter |
+| `FMLJavaModLoadingContext.get()` | Constructor parameter |
 | `RegistryObject` | `DeferredHolder`, `DeferredItem`, `DeferredBlock` |
-| Capability-Provider mit `LazyOptional` | Data Attachments für Daten, neue Capabilities ohne `LazyOptional` |
+| Capability provider with `LazyOptional` | Data attachments for data, new capabilities without `LazyOptional` |
 | `SimpleChannel` | `RegisterPayloadHandlersEvent` |
 
 ## Mixins
 
-Wie bei Fabric, eingetragen über `[[mixins]]` in der TOML. Vorher prüfen, ob es ein Event gibt. Private Mitglieder öffnet ein Access Transformer in `META-INF/accesstransformer.cfg`.
+Same as in Fabric, declared via `[[mixins]]` in the TOML. First check whether there is an event. Private members are opened by an access transformer in `META-INF/accesstransformer.cfg`.
