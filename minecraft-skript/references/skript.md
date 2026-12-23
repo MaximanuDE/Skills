@@ -57,7 +57,6 @@ on death of a zombie:
 	clear drops
 	add 1 diamond to drops
 on inventory click:
-on region enter:            # only with a region plugin
 every 5 minutes:
 at 18:00:                   # Minecraft time in all worlds
 on load:
@@ -138,7 +137,7 @@ local function apple(n: integer) :: item:
 
 ## Text
 
-- Since 2.15, Skript understands MiniMessage: `<red>`, `<#ff8800>`, `<bold>`, `<gradient:red:gold>…</gradient>`, `<rainbow>`, `<reset>`. Old codes (`&c`) still work; use tags in new code.
+- Since 2.15, Skript understands MiniMessage: `<red>`, `<#ff8800>`, `<bold>`, `<gradient:red:gold>…</gradient>`, `<rainbow>`, `<reset>`. Do not use the old codes (`&c`).
 - Only **safe** tags (colors, styles) work automatically. Click and hover tags need `formatted`:
 
 ```

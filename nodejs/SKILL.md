@@ -39,7 +39,7 @@ Node strips the types at startup but **does not check them**. Checking is done b
 {
   "name": "api",
   "type": "module",
-  "engines": {"node": ">=24"},
+  "engines": {"node": ">=26.11"},
   "imports": {"#src/*": "./src/*"},
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.ts",
@@ -147,15 +147,24 @@ This way startup aborts immediately with a clear message. Never commit `.env`, b
 ## Database
 
 ```ts
-import { DatabaseSync } from "node:sqlite"; // renamed to Database in Node 26.11, the old name still works
+import { Database } from "node:sqlite"; // Node 26.11 or later
 
-const db = new DatabaseSync("app.db");
+const db = new Database("app.db");
 db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
 const byId = db.prepare("SELECT id, title FROM todos WHERE id = ?");
 const todo = byId.get(id);
 ```
 
-`node:sqlite` is synchronous: good for small services and tools. Otherwise PostgreSQL, e.g. with Drizzle:
+`node:sqlite` is synchronous: good for small services and tools. The old name `DatabaseSync` is deprecated. `@types/node` 26.6 does not know `Database` yet, so until it does, add a `sqlite.d.ts`:
+
+```ts
+import "node:sqlite";
+declare module "node:sqlite" {
+  export { DatabaseSync as Database };
+}
+```
+
+Otherwise PostgreSQL, e.g. with Drizzle:
 
 ```ts
 import { eq } from "drizzle-orm";

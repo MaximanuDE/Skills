@@ -39,7 +39,7 @@ Formats change with almost every version. **Clarify the target version first**, 
 }
 ```
 
-Write a minor version as a list: `"min_format": [107, 1]`. `pack_format` and `supported_formats` are only needed in addition if versions before 1.21.9 are supported too.
+Write a minor version as a list: `"min_format": [107, 1]`. The old fields `pack_format` and `supported_formats` are not needed.
 Handle differences between versions with `overlays`:
 
 ```json

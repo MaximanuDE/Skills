@@ -15,7 +15,7 @@ With Next.js, also load the `nextjs` skill. New project without a framework: `np
 |---|---|
 | `forwardRef` | `ref` is a normal prop |
 | `<Ctx.Provider value>` | `<Ctx value>` |
-| `useContext(Ctx)` | still works, `use(Ctx)` may also be used inside conditions |
+| `useContext(Ctx)` | `use(Ctx)`, also allowed inside conditions |
 | loading in `useEffect` | Server Component, `use(promise)` or TanStack Query |
 | `isLoading` and `error` by hand | `useActionState`, `<form action={…}>` |
 | `useMemo`, `useCallback`, `memo` everywhere | React Compiler |

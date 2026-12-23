@@ -155,6 +155,6 @@ else update();
 
 - Setup without a config file: `npm i tailwindcss @tailwindcss/vite`, add the plugin to Vite, and put `@import "tailwindcss";` in your CSS.
 - Custom values in CSS: `@theme { --color-brand: oklch(0.6 0.18 255); }` gives you `bg-brand`, `text-brand`.
-- Custom class: `@utility card { … }`. Include an old config: `@config "./tailwind.config.js"`.
+- Custom class: `@utility card { … }`.
 - Renamed since v3: `shadow-sm` → `shadow-xs`, `rounded-sm` → `rounded-xs`, `outline-none` → `outline-hidden`, `!flex` → `flex!`, `bg-opacity-50` → `bg-black/50`.
 - Never build class names from parts (`"text-" + color`): Tailwind only finds complete names in the source code.

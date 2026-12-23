@@ -88,12 +88,16 @@ set {_w} to new world creator:
 	load_on_start: true
 load world from world creator {_w}
 
-set {_c} to a new world creator named "arena_2" to copy world "arena"
+set {_world} to world of player
+set {_c} to a new world creator with key "mypack:arena_2" to copy {_world}
 load world from world creator {_c}
 
-unload world "arena_2" and don't save
-delete world file for world "arena_2"
+unload world {_world} and don't save
+set {_key} to namespaced key from "mypack:arena_2"
+delete world file for world with key {_key}
 ```
+
+`copy` takes over seed and settings, `clone` also the built blocks. Always address custom worlds by key. Since Minecraft 26.1, `world creator named "…"` triggers a warning and deleting by name is an error.
 
 Teleport all players out before unloading. Loading worlds noticeably freezes the server, so do not do it in a loop in the middle of the game.
 

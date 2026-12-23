@@ -84,6 +84,17 @@ on join:
 
 SkBee is still needed for NBT, most item components, dialogs, fastboards, bounds, custom recipes, world creation, raytracing and teams.
 
+### Deprecated in Skript, do not use
+
+| Deprecated | Instead |
+|---|---|
+| `x-position of`, `x-loc of` | `x of`, `x-coordinate of` |
+| `no damage ticks of` | `invulnerability time of` (a time span) |
+| `entity size of` | `size of` |
+| `book title of` | `title of` |
+| `permission message:` in commands | leave it out |
+| all region syntax (`on region enter`, `region at`, `can build`) | the addon `skript-worldguard`, or SkBee bounds |
+
 ## Setting up SkBee
 
 - Only runs on Paper (or forks) and supports the latest three major versions of Skript and of Minecraft.

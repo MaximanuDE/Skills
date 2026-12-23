@@ -15,16 +15,16 @@ This skill covers the **App Router**. For React questions, also load the `react`
 |---|---|
 | `params.slug` | `(await params).slug`, likewise `searchParams`, `cookies()`, `headers()`, `draftMode()` |
 | `middleware.ts` | `proxy.ts` with `export function proxy` |
-| `export const revalidate`, `dynamic`, `fetchCache` | `"use cache"` with `cacheLife` (when `cacheComponents: true`) |
+| `export const revalidate`, `dynamic`, `fetchCache` | `cacheComponents: true` and `"use cache"` with `cacheLife` |
 | `unstable_cache` | `"use cache"` |
 | `revalidateTag("x")` | `revalidateTag("x", "max")`, in Actions usually `updateTag("x")` |
 | `experimental.ppr`, `dynamicIO` | `cacheComponents: true` |
 | `next lint` | run ESLint or Biome directly |
 | `images.domains` | `images.remotePatterns` |
-| Webpack | Turbopack is the default, go back with `--webpack` |
+| Webpack, custom `webpack` configuration | Turbopack, configured under `turbopack` |
 | `serverRuntimeConfig`, AMP | removed, use environment variables |
 
-Upgrade: `npx @next/codemod@canary upgrade latest`. A custom `webpack` configuration makes `next build` fail until it is removed or `--webpack` is set.
+Upgrade: `npx @next/codemod@canary upgrade latest`. A leftover `webpack` configuration makes `next build` fail: remove it.
 
 ## Setup
 
@@ -142,8 +142,6 @@ export async function getPost(slug: string) {
 | `revalidateTag("posts", "max")` | Actions and Route Handlers | show the old version once more, refresh in the background |
 | `revalidatePath("/blog")` | both | everything under an address |
 | `refresh()` | Server Actions | reload only the uncached parts |
-
-Without `cacheComponents`, the old model applies: `fetch(url, { next: { revalidate: 60, tags: ["x"] } })`, `export const dynamic`. Since 15, `fetch` is no longer cached automatically there either.
 
 ## Server Actions
 

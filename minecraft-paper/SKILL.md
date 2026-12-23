@@ -10,8 +10,8 @@ As of: **Minecraft 26.4.1**, **Java 25**. Docs: https://docs.papermc.io, Javadoc
 ## Versions
 
 - Since 2026, Minecraft versions are numbered by year: 1.21.11 was followed by 26.1, 26.2, 26.3, 26.4. There is no version "1.22".
-- API version from 26.1: `26.4.1.build.+`. Up to 1.21.11: `1.21.11-R0.1-SNAPSHOT`.
-- Java 25 is required from 26.1, Java 21 from 1.20.5.
+- API version from 26.1: `26.4.1.build.+`.
+- Java 25 is required.
 - Paper is developed independently of Spigot. New Paper API does not exist on Spigot. Ask if the plugin should also run there.
 
 ## Project
