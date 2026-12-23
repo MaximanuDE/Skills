@@ -1,0 +1,1 @@
+"use client";import {useActionState} from "react";import {createPost} from "./actions";export default function P(){const [s,a]=useActionState(createPost,{});return <form action={a}><input name="title"/>{s.error}</form>}

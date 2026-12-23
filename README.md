@@ -19,6 +19,8 @@ Claude Skills, die aktuelles Wissen zu Web, Minecraft, Roblox und Rust bündeln.
 | [roblox](roblox/SKILL.md) | Spiele mit Luau | 12/2026 |
 | [rust](rust/SKILL.md) | Programmiersprache Rust | 1.100 |
 
+Prüfskripte, Testprojekte und Quellenliste liegen in [.werkstatt](.werkstatt/README.md).
+
 ## Installieren
 
 Für alle Projekte nach `~/.claude/skills/` kopieren, für ein einzelnes Projekt nach `.claude/skills/`:

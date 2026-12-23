@@ -1,0 +1,1 @@
+{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","lib":["esnext","dom"],"types":["node"],"jsx":"react-jsx","noEmit":true,"noUncheckedIndexedAccess":true,"verbatimModuleSyntax":true,"skipLibCheck":true},"include":["*.ts","*.tsx"]}

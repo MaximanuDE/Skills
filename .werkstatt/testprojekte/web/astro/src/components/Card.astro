@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  tags?: string[];
+}
+const { title, tags = [] } = Astro.props;
+---
+<article class:list={["card", { empty: tags.length === 0 }]}>
+  <h2>{title}</h2>
+  <slot />
+  {tags.length > 0 && (
+    <ul>
+      {tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+  )}
+  <slot name="footer" />
+</article>
+
+<style>
+  .card { padding: 1rem; }
+</style>

@@ -1,0 +1,5 @@
+---
+import Card from "../components/Card.astro";
+Astro.cache.set({ maxAge: 300, swr: 60, tags: ["blog"] });
+---
+<Card title="x" tags={["a"]}>y</Card>
