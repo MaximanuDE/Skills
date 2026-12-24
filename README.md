@@ -30,3 +30,7 @@ git clone https://github.com/MaximanuDE/Skills.git
 mkdir -p ~/.claude/skills
 cp -r Skills/*/ ~/.claude/skills/
 ```
+
+## License
+
+[GNU General Public License v3.0](LICENSE) or later (`GPL-3.0-or-later`).
